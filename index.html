@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каркассон Big Box — интерактивные правила</title>
+<meta name="description" content="Интерактивный справочник по правилам Каркассон Big Box на русском: базовая игра, крестьяне и 11 дополнений, подсчёт очков, калькулятор и каталог тайлов.">
+<meta name="theme-color" content="#3b2a1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parch:#f4ead3; --parch2:#ecdfc1; --paper:#fbf5e6;
+  --ink:#2e2117; --ink2:#5a4632; --brown:#3b2a1e; --brown2:#5b4230;
+  --gold:#b8892f; --gold2:#e2c275;
+  --green:#d3e6a7; --green-b:#7fa046;
+  --blue:#d4e3ef; --blue-b:#5f86a8;
+  --pink:#f1d3cd; --pink-b:#b86a5c;
+  --red:#a5372a; --city:#c9683f; --field:#7fb045; --road:#f7f3e8;
+  --shadow:0 2px 0 rgba(59,42,30,.15), 0 8px 24px rgba(59,42,30,.12);
+  --side:290px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{
+  margin:0;color:var(--ink);font:17px/1.6 "PT Serif",Georgia,serif;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(ellipse at 100% 100%,rgba(160,120,60,.18),transparent 55%),
+    repeating-linear-gradient(0deg,rgba(120,90,50,.025) 0 2px,transparent 2px 5px),
+    var(--parch);
+  min-height:100vh;
+}
+a{color:var(--red)}
+h1,h2,h3,h4{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.15;margin:0}
+h3{font-size:1.45rem;color:var(--brown);margin:1.2em 0 .4em}
+h4{font-size:1.2rem;color:var(--brown2);margin:1em 0 .3em}
+p{margin:.55em 0}
+b,strong{color:var(--brown)}
+ul,ol{padding-left:1.3em;margin:.5em 0}
+li{margin:.25em 0}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:linear-gradient(#45311f,#2f2116);color:#f3e6c6;
+  border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+.topbar .logo{font-family:"Cormorant SC",serif;font-size:1.45rem;letter-spacing:.04em;white-space:nowrap;color:var(--gold2);text-decoration:none}
+.topbar .logo small{font-size:.8rem;color:#d9c79e;margin-left:6px;letter-spacing:.1em}
+.menu-btn{display:none;background:none;border:1px solid rgba(226,194,117,.5);color:var(--gold2);border-radius:8px;width:42px;height:38px;font-size:1.3rem;cursor:pointer}
+.search{margin-left:auto;position:relative;flex:0 1 320px}
+.search input{
+  width:100%;padding:8px 12px 8px 34px;border-radius:20px;border:1px solid rgba(226,194,117,.45);
+  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.95rem;outline:none;
+}
+.search input::placeholder{color:#cdbb93}
+.search input:focus{background:rgba(255,255,255,.15);border-color:var(--gold2)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.7}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:var(--side) 1fr;max-width:1320px;margin:0 auto}
+nav.side{
+  position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:18px 10px 40px 16px;
+  border-right:1px solid rgba(91,66,48,.18);
+}
+nav.side h5{font-family:"Cormorant SC",serif;font-size:.95rem;letter-spacing:.12em;color:var(--brown2);margin:16px 8px 6px;border-bottom:1px solid rgba(91,66,48,.2);padding-bottom:4px}
+nav.side a{
+  display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.98rem;line-height:1.25;
+}
+nav.side a:hover{background:rgba(184,137,47,.14)}
+nav.side a.active{background:var(--brown);color:#f6e8c8}
+nav.side a.active .ic{background:var(--gold2);color:var(--brown)}
+nav.side a.hidden{display:none}
+.ic{
+  flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;
+  background:var(--brown);color:#f3e6c6;transform:rotate(45deg);
+}
+.ic svg{transform:rotate(-45deg);width:16px;height:16px;fill:currentColor}
+main{padding:26px 28px 80px;min-width:0}
+
+/* ---------- hero ---------- */
+.hero{
+  text-align:center;padding:30px 20px 26px;margin-bottom:26px;border-radius:14px;position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border:1px solid rgba(91,66,48,.25);box-shadow:var(--shadow);
+}
+.hero h1{font-family:"Cormorant SC",serif;font-size:clamp(2.3rem,6vw,3.6rem);color:var(--brown);letter-spacing:.03em}
+.hero h1 span{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:.55em;color:var(--gold);letter-spacing:0}
+.hero p{max-width:640px;margin:10px auto 0;color:var(--ink2);font-style:italic}
+.flourish{display:block;margin:10px auto;width:220px;height:20px;color:var(--gold)}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:22px;text-align:left}
+.exp-grid a{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);
+  background:var(--paper);border:1px solid rgba(91,66,48,.2);transition:.15s;font-size:.95rem;line-height:1.2;
+}
+.exp-grid a:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--gold)}
+
+/* ---------- sections ---------- */
+section.chapter{
+  background:var(--paper);border:2px solid var(--brown);border-radius:6px;margin:0 0 30px;box-shadow:var(--shadow);overflow:hidden;
+}
+.banner{
+  display:flex;align-items:center;gap:14px;padding:10px 16px;color:#f6ead0;
+  background:linear-gradient(90deg,#2b1e14,#4a3424 50%,#2b1e14);border-bottom:2px solid var(--gold);
+}
+.banner .ic{width:38px;height:38px;background:#f3e6c6;color:var(--brown);border:2px solid var(--gold)}
+.banner .ic svg{width:20px;height:20px}
+.banner h2{font-family:"Cormorant SC",serif;font-size:clamp(1.35rem,3.5vw,1.8rem);letter-spacing:.06em;flex:1}
+.banner .time{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--gold2);font-size:1.05rem;white-space:nowrap}
+.chapter .lead{padding:12px 20px;font-style:italic;text-align:center;color:var(--ink2);background:var(--parch2);border-bottom:1px solid rgba(91,66,48,.2)}
+.body{padding:6px 20px 18px}
+
+.box{border-radius:6px;padding:10px 16px;margin:14px 0;border:1px solid}
+.box > .t{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.2rem;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.box > .t .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font:700 .85rem "PT Serif",serif}
+.s1{background:var(--green);border-color:var(--green-b)} .s1 > .t{color:#3c5418} .s1 .n{background:var(--green-b)}
+.s2{background:var(--blue);border-color:var(--blue-b)} .s2 > .t{color:#244a6a} .s2 .n{background:var(--blue-b)}
+.s3{background:var(--pink);border-color:var(--pink-b)} .s3 > .t{color:#7a2f22} .s3 .n{background:var(--pink-b)}
+.s0{background:var(--parch2);border-color:rgba(91,66,48,.35)} .s0 > .t{color:var(--brown)}
+.note{border-left:4px solid var(--gold);background:rgba(226,194,117,.18);padding:8px 14px;margin:12px 0;border-radius:0 6px 6px 0}
+.note::before{content:"Важно! ";font-weight:700;color:var(--red)}
+.note.tip::before{content:"Совет: ";color:var(--green-b)}
+.note.ed::before{content:"По этому изданию: ";color:var(--blue-b)}
+.contents{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:14px;background:var(--parch2);border:1px solid rgba(91,66,48,.25);font-size:.9rem}
+.chip b{color:var(--red)}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.96rem}
+th,td{border:1px solid rgba(91,66,48,.3);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--brown);color:#f6e8c8;font-family:"Cormorant Garamond",serif;font-size:1.08rem;font-weight:700}
+tr:nth-child(even) td{background:rgba(236,223,193,.45)}
+.tbl-wrap{overflow-x:auto}
+
+details{border:1px solid rgba(91,66,48,.3);border-radius:6px;margin:10px 0;background:#fff8e9}
+details summary{cursor:pointer;padding:9px 14px;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.15rem;color:var(--brown);list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--gold);transition:.2s}
+details[open] summary::before{transform:rotate(90deg)}
+details > div{padding:0 16px 12px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+.card{background:#fff8e9;border:1px solid rgba(91,66,48,.3);border-radius:8px;padding:10px 14px;position:relative}
+.card .num{position:absolute;top:6px;right:10px;font-family:"Cormorant Garamond",serif;font-size:2rem;font-weight:700;color:rgba(165,55,42,.3);line-height:1}
+.card h4{margin-top:0;padding-right:28px}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:14px 0}
+.tile{text-align:center;font-size:.85rem;color:var(--ink2)}
+.tile svg{width:100%;max-width:120px;aspect-ratio:1;display:block;margin:0 auto 4px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tile b{font-family:"Cormorant Garamond",serif;font-size:1.05rem}
+.tile .cnt{display:inline-block;background:var(--brown);color:#f6e8c8;border-radius:10px;padding:0 7px;margin-left:3px;font-size:.78rem}
+
+/* ---------- interactive ---------- */
+.tool{background:linear-gradient(180deg,#fff9ec,#f6ecd4);border:1px solid var(--gold);border-radius:10px;padding:14px 16px;margin:14px 0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.tg{position:relative}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;border:1px solid rgba(91,66,48,.35);background:#fff;cursor:pointer;font-size:.92rem;user-select:none;transition:.15s}
+.tg input:checked + span{background:var(--brown);color:#f6e8c8;border-color:var(--brown)}
+.tg input:focus-visible + span{outline:2px solid var(--gold)}
+.phase{margin:10px 0;border-radius:6px;overflow:hidden;border:1px solid}
+.phase h4{margin:0;padding:6px 12px;font-size:1.1rem}
+.phase ol{margin:0;padding:8px 12px 10px 34px}
+.phase li .tag{font-size:.75rem;background:rgba(59,42,30,.1);border-radius:8px;padding:1px 7px;margin-left:6px;color:var(--ink2);white-space:nowrap}
+.ph1{border-color:var(--green-b);background:var(--green)} .ph1 h4{background:var(--green-b);color:#fff}
+.ph2{border-color:var(--blue-b);background:var(--blue)} .ph2 h4{background:var(--blue-b);color:#fff}
+.ph3{border-color:var(--pink-b);background:var(--pink)} .ph3 h4{background:var(--pink-b);color:#fff}
+.ph4{border-color:rgba(91,66,48,.4);background:var(--parch2)} .ph4 h4{background:var(--brown2);color:#fff}
+
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 18px;align-items:end}
+.field label{display:block;font-size:.88rem;color:var(--ink2);margin-bottom:3px}
+.field select,.field input[type=number]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(91,66,48,.4);background:#fff;font:inherit}
+.seg{display:flex;border:1px solid rgba(91,66,48,.4);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--brown);color:#f6e8c8}
+.check{display:flex;align-items:center;gap:8px;font-size:.95rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--brown)}
+.result{
+  margin-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;border-radius:8px;
+  background:var(--brown);color:#f6e8c8;
+}
+.result .pts{font-family:"Cormorant Garamond",serif;font-size:3rem;font-weight:700;color:var(--gold2);line-height:1}
+.result .how{flex:1;min-width:200px;font-size:.95rem}
+.hidden-f{display:none!important}
+
+.gold-tbl td:last-child{font-weight:700;color:var(--red)}
+mark{background:#ffe38a;color:inherit;border-radius:2px;padding:0 1px}
+.noresult{display:none;text-align:center;padding:30px;font-style:italic;color:var(--ink2)}
+.toTop{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--brown);color:var(--gold2);font-size:1.3rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:30}
+.toTop.show{opacity:1;pointer-events:auto}
+footer{text-align:center;font-size:.85rem;color:var(--ink2);padding:20px;font-style:italic}
+
+.overlay{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .menu-btn{display:block}
+  nav.side{
+    position:fixed;left:0;top:60px;bottom:0;height:auto;width:min(86vw,320px);z-index:50;
+    background:var(--parch);transform:translateX(-105%);transition:transform .25s;box-shadow:6px 0 30px rgba(0,0,0,.3);
+  }
+  body.nav-open nav.side{transform:none}
+  body.nav-open .overlay{display:block;position:fixed;inset:60px 0 0;background:rgba(0,0,0,.35);z-index:45}
+  main{padding:16px 12px 70px}
+  .topbar .logo small{display:none}
+  .search{flex:1}
+  .body{padding:4px 14px 14px}
+  body{font-size:16px}
+}
+@media print{
+  .topbar,nav.side,.toTop,.tool{display:none!important}
+  .layout{display:block}
+  section.chapter{break-inside:avoid-page;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite (original simple icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-meeple" viewBox="0 0 24 24"><path d="M12 2.5c1.9 0 3.2 1.4 3.2 3.1 0 .8-.3 1.5-.7 2l4.9 2c1.6.7 2.2 1.6 1.8 2.6-.4.9-1.6 1-3 .6l-2.6-.8 3 7.2c.4 1-.3 1.8-1.3 1.8h-2.6l-2.7-4.6-2.7 4.6H6.6c-1 0-1.7-.8-1.3-1.8l3-7.2-2.6.8c-1.4.4-2.6.3-3-.6-.4-1 .2-1.9 1.8-2.6l4.9-2c-.4-.5-.7-1.2-.7-2 0-1.7 1.3-3.1 3.3-3.1z"/></symbol>
+    <symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V9h2V6h2v3h2V6h2v3h2V6h2v3h2V6h2v3h2v12h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 1 2 2 0 0 0-2-1H4zm2 2v11h4l1 .3V7a1 1 0 0 0-1-1zm12 0h-4a1 1 0 0 0-1 1v10.3l1-.3h4z"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4-3.5L12 1z"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24"><path d="M9 2h2l-1 20H6zm4 0h2l3 20h-4zM11.2 6h1.6v3h-1.6zm0 5h1.6v3.5h-1.6zm0 5.5h1.6V20h-1.6z"/></symbol>
+    <symbol id="i-church" viewBox="0 0 24 24"><path d="M11 1h2v2h2v2h-2v2.3l6 4.2V22h-5v-5a2 2 0 0 0-4 0v5H5V11.5l6-4.2V5H9V3h2z"/></symbol>
+    <symbol id="i-scales" viewBox="0 0 24 24"><path d="M11 3h2v2h6l-3 7a3.5 3.5 0 0 0 7 0l-3-7h1V3h-6V2h-2v1H5v2h1l-3 7a3.5 3.5 0 0 0 7 0L7 5h4v14H7v2h10v-2h-4V5zM6.5 6.5 8.5 11h-4zm11 0 2 4.5h-4z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 2h2v20H5zm3 1h11l-3 4 3 4H8z"/></symbol>
+    <symbol id="i-wheat" viewBox="0 0 24 24"><path d="M11.2 22V11.6C8 11.3 6 9 6 6c3 0 5 1.6 5.2 4.3V2h1.6v8.3C13 7.6 15 6 18 6c0 3-2 5.3-5.2 5.6V22zM7 13c2.4 0 3.8 1.3 4 3.4-2.4 0-3.9-1.3-4-3.4zm10 0c-.1 2.1-1.6 3.4-4 3.4.2-2.1 1.6-3.4 4-3.4z"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 7c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2v2c-2.5 0-2.5-2-5-2s-2.5 2-5 2-2.5-2-5-2-2.5 2-5 2zm0 5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2v2c-2.5 0-2.5-2-5-2s-2.5 2-5 2-2.5-2-5-2-2.5 2-5 2zm0 5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2v2c-2.5 0-2.5-2-5-2s-2.5 2-5 2-2.5-2-5-2-2.5 2-5 2z"/></symbol>
+    <symbol id="i-abbot" viewBox="0 0 24 24"><path d="M12 2c2 0 3.3 1.5 3.3 3.3 0 1-.4 1.9-1 2.5L19 20c.3 1-.3 2-1.4 2H6.4c-1.1 0-1.7-1-1.4-2L9.7 7.8c-.6-.6-1-1.5-1-2.5C8.7 3.5 10 2 12 2z"/></symbol>
+    <symbol id="i-pig" viewBox="0 0 24 24"><path d="M5 9c1.3-2 3.8-3 7-3 4.8 0 8 2.4 8 6v1.3l1.6.4c.5.1.6.6.3 1l-1.9 1.6V19h-2.6l-.8-2h-6.2l-.8 2H6v-3.2C4 14.8 3 13.4 3 12l-1.2-.3c-.5-.1-.6-.7-.2-1l1.6-1.4 1-3.8z"/></symbol>
+    <symbol id="i-wing" viewBox="0 0 24 24"><path d="M2 18C6 10 12 5 22 4c-2 3-3 6-3.5 10-3.5-1-7.5 0-10.5 2.2L2 18z"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M5 3h12a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2h11v2a1 1 0 0 0 1 1V6a3 3 0 0 0-.4-1.5H5z"/></symbol>
+    <symbol id="i-boat" viewBox="0 0 24 24"><path d="M1 12h2.5c3 4 6 5 8.5 5s5.5-1 8.5-5H23c-1.5 5-5.5 8-11 8S2.5 17 1 12zm10-9h2v11h-2z"/></symbol>
+    <symbol id="i-gold" viewBox="0 0 24 24"><path d="M2 18 6 8h12l4 10z"/></symbol>
+    <symbol id="i-hat" viewBox="0 0 24 24"><path d="M12 1 18 17h4v3H2v-3h4z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M9 2h6l-1.6 3.3C17.4 7 21 11.3 21 16c0 3.4-2.4 6-9 6s-9-2.6-9-6c0-4.7 3.6-9 7.6-10.7z"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2h14v20H5zm2 2v4h10V4zm0 6v2h2v-2zm4 0v2h2v-2zm4 0v6h2v-6zm-8 4v2h2v-2zm4 0v2h2v-2zm-4 4v2h2v-2zm4 0v2h6v-2z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 7l5 4 5-7 5 7 5-4-2 12H4zm2 14h16v2H4z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button>
+  <a class="logo" href="#top">Каркассон<small>BIG BOX · правила</small></a>
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#e2c275"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+    <input id="q" type="search" placeholder="Поиск по правилам…" autocomplete="off">
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+
+<div class="layout" id="top">
+<nav class="side" id="nav" aria-label="Разделы"></nav>
+
+<main id="main">
+
+<div class="hero" id="intro">
+  <h1>Каркассон<span>Big Box — базовая игра и 11 дополнений</span></h1>
+  <svg class="flourish" viewBox="0 0 220 20"><path d="M0 10h80M140 10h80" stroke="currentColor" stroke-width="1.5"/><path d="M110 2l8 8-8 8-8-8z" fill="currentColor"/><circle cx="90" cy="10" r="3" fill="currentColor"/><circle cx="130" cy="10" r="3" fill="currentColor"/></svg>
+  <p>Игроки по очереди выкладывают квадратные тайлы, из которых вырастает ландшафт вокруг Каркассона: дороги, города, монастыри и поля. На них ставят своих подданных, чтобы получать очки. Побеждает тот, у кого больше всего очков после финального подсчёта.</p>
+  <div class="exp-grid" id="heroGrid"></div>
+</div>
+
+<!-- ================= BASE ================= -->
+
+<section class="chapter" id="start" data-group="Как начать" data-icon="i-book" data-title="С чего начать">
+  <div class="banner"><span class="ic"><svg><use href="#i-book"/></svg></span><h2>С чего начать</h2></div>
+  <div class="body">
+    <p>Правила длинные только на вид. Добавляйте всё постепенно:</p>
+    <ol>
+      <li><b>Первая партия:</b> только <a href="#setup">базовая игра</a>, без полей и крестьян.</li>
+      <li><b>Вторая:</b> добавьте <a href="#farmers">крестьян на полях</a>.</li>
+      <li><b>Дальше:</b> мини-дополнения <a href="#river">Река</a> и <a href="#abbot">Аббат</a>.</li>
+      <li><b>Потом</b> любые другие дополнения в любом сочетании. Можно брать и часть дополнения, например только большого подданного из «Таверн и соборов» или только строителя из «Купцов и строителей».</li>
+    </ol>
+    <p>Можно сыграть и со всеми дополнениями сразу, но такая партия идёт 90–120 минут, а то и дольше.</p>
+    <div class="note tip">Чтобы получить порядок хода для выбранного набора дополнений, используйте <a href="#builder">конструктор хода</a>. Очки за любую область считает <a href="#calc">калькулятор</a>.</div>
+    <p>Если в описании дополнения какой-то шаг не упомянут, на этом шаге действуют правила базовой игры.</p>
+  </div>
+</section>
+
+<section class="chapter" id="setup" data-group="Базовая игра" data-icon="i-castle" data-title="Компоненты и подготовка">
+  <div class="banner"><span class="ic"><svg><use href="#i-castle"/></svg></span><h2>Компоненты и подготовка</h2><span class="time">35 мин</span></div>
+  <div class="body">
+    <div class="contents">
+      <span class="chip"><b>72</b> тайла местности</span>
+      <span class="chip"><b>8</b> тайлов очков 50/100</span>
+      <span class="chip"><b>48</b> подданных (6 цветов × 8)</span>
+      <span class="chip"><b>1</b> трек подсчёта очков</span>
+    </div>
+    <p>На тайлах изображены зелёные <b>поля</b>, а на них <b>дороги</b>, <b>города</b> и <b>монастыри</b>. Тайлы базовой игры узнаются по тому, что на них нет никаких символов и реки. Полный список есть в <a href="#tiles">каталоге тайлов</a>.</p>
+    <h4>Подготовка</h4>
+    <ol>
+      <li>Найдите <b>стартовый тайл</b> с тёмной рубашкой (город сверху, прямая дорога) и положите его в центр стола.</li>
+      <li>Перемешайте остальные тайлы и сложите рубашкой вверх в несколько стопок, чтобы все до них дотягивались.</li>
+      <li>Положите рядом трек подсчёта очков и 8 тайлов 50/100.</li>
+      <li>Каждый игрок выбирает цвет и берёт <b>7 подданных</b>. Восьмого ставит на <b>клетку 0</b> трека очков. Лишние фигурки уберите в коробку.</li>
+      <li>Первым ходит <b>самый младший</b> игрок, дальше по часовой стрелке.</li>
+    </ol>
+    <div class="note tip">Когда маркер обходит трек и снова проходит клетку 0, возьмите тайл 50/100 и положите его нужной стороной, чтобы не забыть про пройденный круг.</div>
+  </div>
+</section>
+
+<section class="chapter" id="turn" data-group="Базовая игра" data-icon="i-turn" data-title="Ход игрока">
+  <div class="banner"><span class="ic"><svg><use href="#i-turn"/></svg></span><h2>Ход игрока</h2></div>
+  <div class="body">
+    <p>Ход состоит из трёх шагов, они всегда выполняются в этом порядке:</p>
+    <div class="box s1"><div class="t"><span class="n">1</span>Выложить тайл</div>
+      Игрок <b>обязан</b> взять один закрытый тайл и выложить его лицом вверх рядом с уже лежащими так, чтобы <b>ландшафт продолжался</b>: дорога к дороге, город к городу, поле к полю. Если тайл выложить некуда (бывает редко), его убирают в коробку и тянут новый.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Поставить подданного</div>
+      Игрок <b>может</b> поставить <b>одного</b> подданного из своего запаса на <b>только что выложенный</b> тайл. Его нельзя ставить в область (дорогу, город, поле), где уже стоит любой подданный, даже свой.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт очков</div>
+      Игрок <b>обязан</b> подсчитать очки за <b>каждую</b> область, завершённую выложенным тайлом. Неважно, кто её завершил: очки получает тот, чьи подданные в ней стоят. После подсчёта эти подданные возвращаются владельцам.</div>
+    <p>От того, на какую область поставлен подданный, зависит его роль:</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Область</th><th>Роль подданного</th><th>Как стоит</th></tr>
+      <tr><td>Дорога</td><td><b>Путник</b></td><td>стоя</td></tr>
+      <tr><td>Город</td><td><b>Рыцарь</b></td><td>стоя</td></tr>
+      <tr><td>Монастырь</td><td><b>Монах</b></td><td>стоя</td></tr>
+      <tr><td>Поле</td><td><b>Крестьянин</b> (<a href="#farmers">доп. правило</a>)</td><td>лёжа</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="chapter" id="roads" data-group="Базовая игра" data-icon="i-road" data-title="Дороги">
+  <div class="banner"><span class="ic"><svg><use href="#i-road"/></svg></span><h2>Дороги</h2></div>
+  <div class="body">
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл</div>Тайл с дорогой кладётся так, чтобы дорога и поля по обе её стороны продолжались.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Путник</div>Подданного можно поставить на участок дороги на новом тайле, если на всей этой дороге ещё нет другого путника. Можно положить тайл так, чтобы дорога пока <b>не соединялась</b> с занятой, поставить своего путника, а соединить дороги позже.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт дороги</div>
+      Дорога <b>завершена</b>, когда закрыта с обоих концов: деревней, городом, монастырём или другим элементом, где дорога обрывается. Ещё один случай: дорога замкнулась сама на себя в кольцо.<br>
+      <b>1 очко за каждый тайл</b> дороги. Пример: дорога из 3 тайлов даёт 3 очка.</div>
+  </div>
+</section>
+
+<section class="chapter" id="cities" data-group="Базовая игра" data-icon="i-castle" data-title="Города">
+  <div class="banner"><span class="ic"><svg><use href="#i-castle"/></svg></span><h2>Города</h2></div>
+  <div class="body">
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл</div>К открытому городу можно приложить только кусок города.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Рыцарь</div>Если в этом городе ещё нет рыцаря, на кусок города на новом тайле можно поставить своего подданного.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт города</div>
+      Город <b>завершён</b>, когда он целиком окружён стенами и внутри нет пустых мест.<br>
+      <b>2 очка за каждый тайл</b> города + <b>2 очка за каждый герб</b> <svg width="14" height="16" viewBox="0 0 14 16" style="vertical-align:-2px"><path d="M1 1h12v6c0 4-3 7-6 8-3-1-6-4-6-8z" fill="#fff" stroke="#24508a" stroke-width="1.4"/><path d="M7 1v14M1 7h12" stroke="#24508a" stroke-width="1.2"/><path d="M1 1h6v6H1zM7 7h6v1c0 3-2 5-6 7z" fill="#24508a"/></svg>.<br>
+      Пример: город из 3 тайлов с 1 гербом даёт 6 + 2 = 8 очков.</div>
+  </div>
+</section>
+
+<section class="chapter" id="monasteries" data-group="Базовая игра" data-icon="i-church" data-title="Монастыри">
+  <div class="banner"><span class="ic"><svg><use href="#i-church"/></svg></span><h2>Монастыри</h2></div>
+  <div class="body">
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл</div>Монастырь всегда в центре тайла. Ландшафт по краям продолжается как обычно.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Монах</div>На монастырь на новом тайле можно поставить подданного как монаха.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт монастыря</div>
+      Монастырь <b>завершён</b>, когда со всех 8 сторон, включая диагонали, лежат тайлы.<br>
+      <b>9 очков</b>: по 1 за сам монастырь и за каждый из 8 соседей.</div>
+  </div>
+</section>
+
+<section class="chapter" id="majority" data-group="Базовая игра" data-icon="i-scales" data-title="Несколько подданных в одной области">
+  <div class="banner"><span class="ic"><svg><use href="#i-scales"/></svg></span><h2>Несколько подданных в области</h2></div>
+  <div class="body">
+    <p>Ставить подданного в занятую область нельзя. Зато можно поставить его в <b>отдельный</b> кусок, а потом соединить этот кусок с занятым следующим тайлом. Так в одной дороге, городе или поле оказываются подданные нескольких игроков.</p>
+    <h4>Кто получает очки (перевес)</h4>
+    <ol>
+      <li>Каждый игрок складывает <b>силу</b> своих подданных в этой области. Обычный подданный имеет силу 1.</li>
+      <li>Очки получает только игрок с наибольшей суммарной силой. Остальные не получают ничего.</li>
+      <li>При <b>ничьей</b> все игроки с равной наибольшей силой получают <b>полные</b> очки за область, не делёные.</li>
+      <li>После подсчёта все участники забирают подданных из области.</li>
+    </ol>
+    <div class="tbl-wrap"><table>
+      <tr><th>Фигурка</th><th>Сила</th><th>Откуда</th></tr>
+      <tr><td>Обычный подданный</td><td>1</td><td>база</td></tr>
+      <tr><td>Большой подданный</td><td><b>2</b></td><td><a href="#inns">Таверны и соборы</a></td></tr>
+      <tr><td>Аббат</td><td>1</td><td><a href="#abbot">Аббат</a></td></tr>
+      <tr><td>Строитель, свинья</td><td>0</td><td><a href="#traders">Купцы и строители</a></td></tr>
+      <tr><td>Маг, ведьма</td><td>нейтральны</td><td><a href="#magic">Маги</a></td></tr>
+    </table></div>
+    <p><b>Пример.</b> Красный ставит рыцаря в отдельный кусок города рядом с городом жёлтого. Потом выкладывает тайл, который соединяет оба куска и замыкает город. Если у красного там 2 рыцаря, а у жёлтого 1, все очки (10) получает только красный. Затем оба забирают фигурки.</p>
+  </div>
+</section>
+
+<section class="chapter" id="farmers" data-group="Базовая игра" data-icon="i-wheat" data-title="Крестьяне и поля">
+  <div class="banner"><span class="ic"><svg><use href="#i-wheat"/></svg></span><h2>Крестьяне (поля)</h2></div>
+  <div class="lead">Необязательное правило. Рекомендуется со второй партии.</div>
+  <div class="body">
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл</div>Поле — это зелёное пространство ландшафта. Поля разделяют города, дороги, река и другие видимые границы.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Крестьянин</div>Подданного кладут <b>лёжа</b> на участок поля. Как и везде, только если на этом поле ещё нет другого подданного.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>Поле <b>никогда не считается завершённым</b>, даже если его со всех сторон окружили другие области. Крестьяне не приносят очков во время игры и <b>не возвращаются</b> в запас до самого конца.</div>
+    <div class="box s0"><div class="t">Финальный подсчёт полей</div>
+      Поля считаются в самом конце финального подсчёта. Перевес определяется как обычно. Владелец поля получает <b>3 очка за каждый завершённый город, граничащий с полем</b>. Один город может принести очки нескольким разным полям.</div>
+    <p><b>Пример.</b> Поле граничит с завершёнными городами A, B и D и с незавершённым C. Город C не считается. Поле стоит 3 × 3 = 9 очков. Если у двух игроков там поровну крестьян, каждый получает по 9.</p>
+    <div class="note">Крестьянина кладут на поле один раз, и он остаётся там до конца игры. Решайте осознанно: это минус одна фигурка в запасе.</div>
+  </div>
+</section>
+
+<section class="chapter" id="endgame" data-group="Базовая игра" data-icon="i-flag" data-title="Конец игры и финальный подсчёт">
+  <div class="banner"><span class="ic"><svg><use href="#i-flag"/></svg></span><h2>Конец игры</h2></div>
+  <div class="body">
+    <p>Игра заканчивается сразу после хода игрока, который выложил <b>последний</b> тайл. Затем проводится финальный подсчёт за всё, что осталось на поле. Перевес определяется как обычно.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Область</th><th>Во время игры (завершена)</th><th>В конце (не завершена)</th></tr>
+      <tr><td>Дорога</td><td>1 за тайл</td><td>1 за тайл</td></tr>
+      <tr><td>Город</td><td>2 за тайл + 2 за герб</td><td>1 за тайл + 1 за герб (половина)</td></tr>
+      <tr><td>Монастырь</td><td>9</td><td>1 + 1 за каждого соседа</td></tr>
+      <tr><td>Поле</td><td>—</td><td>3 за каждый завершённый соседний город</td></tr>
+    </table></div>
+    <p><b>Примеры:</b> незавершённый город из 5 тайлов с 3 гербами даёт 8 очков. Монастырь с 3 соседями даёт 4. Незавершённая дорога из 3 тайлов даёт 3.</p>
+    <p>Побеждает игрок с наибольшим счётом. При ничьей побеждают все, у кого равный счёт.</p>
+    <div class="note tip">Если играете с дополнениями, порядок действий в конце игры есть в <a href="#endbuilder">чек-листе финала</a>.</div>
+  </div>
+</section>
+
+<!-- ================= EXPANSIONS ================= -->
+
+<section class="chapter" id="river" data-group="Дополнения" data-icon="i-waves" data-title="Река">
+  <div class="banner"><span class="ic"><svg><use href="#i-waves"/></svg></span><h2>Река</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Первое мини-дополнение: красивее ландшафт и интереснее начало партии.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>12</b> тайлов реки (тёмная рубашка)</span></div>
+    <h4>Подготовка</h4>
+    <ol>
+      <li>Найдите тайлы <b>Исток</b> и <b>Озеро</b>.</li>
+      <li>Остальные тайлы реки перемешайте в отдельную стопку, Озеро положите в самый низ.</li>
+      <li>Исток выложите на стол. Он заменяет стартовый тайл.</li>
+    </ol>
+    <h4>Игра</h4>
+    <p>Пока стопка реки не кончилась, игроки тянут тайлы <b>только из неё</b>. Каждый тайл реки должен продолжать реку. Ставить подданных на тайлы реки можно по обычным правилам, но <b>не на саму реку</b>. Когда выложено Озеро, начинайте тянуть обычные тайлы.</p>
+    <div class="note">Чтобы река не закольцевалась: два поворота подряд нельзя направлять в одну и ту же сторону. Нельзя и поворачивать реку назад, против направления, в котором она уходит от истока.</div>
+    <p>Река разделяет поля так же, как дороги.</p>
+  </div>
+</section>
+
+<section class="chapter" id="abbot" data-group="Дополнения" data-icon="i-abbot" data-title="Аббат">
+  <div class="banner"><span class="ic"><svg><use href="#i-abbot"/></svg></span><h2>Аббат</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Второе мини-дополнение: аббаты и сады, которые уже нарисованы на многих тайлах.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>6</b> аббатов (по 1 каждому игроку)</span></div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Аббат</div>
+      После выкладки тайла можно поставить <b>либо</b> обычного подданного, <b>либо</b> аббата. Аббата ставят <b>только</b> в монастырь или <b>сад</b>. Обычного подданного в сад ставить <b>нельзя</b>. Сила аббата 1, как у обычного подданного.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>
+      Сад, как и монастырь, завершён, когда окружён 8 тайлами: <b>9 очков</b>.<br>
+      <b>Особая способность.</b> Если на шаге 2 вы <b>никого не поставили</b>, можно забрать своего аббата из <b>незавершённого</b> монастыря или сада. Сразу получите очки: 1 за сам монастырь или сад + 1 за каждый соседний тайл, который там <b>сейчас</b> лежит. Потом выполните остальные подсчёты этого хода.</div>
+    <p><b>Пример.</b> Аббат стоит в саду, рядом с которым лежат 5 тайлов. Игрок никого не ставит, забирает аббата и получает 6 очков.</p>
+  </div>
+</section>
+
+<section class="chapter" id="inns" data-group="Дополнения" data-icon="i-meeple" data-title="Таверны и соборы">
+  <div class="banner"><span class="ic"><svg><use href="#i-meeple"/></svg></span><h2>Таверны и соборы</h2><span class="time">+10 мин</span></div>
+  <div class="lead">На дорогах появляются уютные таверны, в городах — величественные соборы, а большие подданные помогают захватить перевес.</div>
+  <div class="body">
+    <div class="contents">
+      <span class="chip"><b>24</b> тайла</span><span class="chip"><b>2</b> собора</span><span class="chip"><b>7</b> таверн</span><span class="chip"><b>1</b> тайл реки с таверной</span><span class="chip"><b>6</b> больших подданных</span>
+    </div>
+    <p><b>Подготовка:</b> каждый игрок берёт большого подданного своего цвета. Если играете с Рекой, добавьте тайл реки с таверной в стопку реки. Остальные тайлы смешайте с основными.</p>
+    <h3>Таверны и соборы</h3>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>
+      <b>Дорога с таверной</b> (озеро у дороги): если на завершённой дороге есть хотя бы одна таверна, она даёт <b>2 очка за тайл</b> вместо 1. Две таверны на одной дороге не удваивают очки дважды.<br>
+      <b>Город с собором:</b> если в завершённом городе есть хотя бы один собор, он даёт <b>3 очка за тайл и за герб</b> вместо 2.</div>
+    <p><b>Примеры.</b> Дорога из 3 тайлов с таверной даёт 6. Дорога из 4 тайлов с двумя тавернами даёт 8. Город из 6 тайлов с 1 гербом и собором: 7 × 3 = 21.</p>
+    <div class="note ed">Если дорога с таверной или город с собором <b>не завершены</b> к концу игры, владельцы получают 1 очко за каждый тайл и герб.</div>
+    <h3>Большой подданный</h3>
+    <div class="box s2"><div class="t"><span class="n">2</span>Размещение</div>Вместо обычного подданного можно поставить большого: путником, рыцарем, монахом или крестьянином, по обычным правилам и только в свободную область.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Перевес</div>Большой подданный считается за двух обычных: <b>сила 2</b>. Пример: большой красный рыцарь против одного синего в городе на 8 очков. Красный получает 8, синий 0. Большой крестьянин против двух обычных — ничья, очки получают оба.</div>
+    <h3>Особые тайлы</h3>
+    <ul>
+      <li><b>Угол города со стеной</b> делит поле на два.</li>
+      <li><b>Монастырь между двумя дорогами</b> — конец для обеих дорог.</li>
+      <li><b>Перекрёсток с таверной</b> завершает три дороги. Правило таверны действует для дорог влево и вправо, но не для дороги вниз.</li>
+      <li><b>Кольцевая дорога вокруг таверны</b> — <b>не</b> конец дороги. Дорога разветвляется в 4 стороны, и для завершения нужно закрыть все ответвления.</li>
+      <li><b>Перекрёсток между двумя городами</b> завершает все 4 дороги. Две короткие дороги уже закрыты: подданный на одной из них сразу приносит 1 очко.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="traders" data-group="Дополнения" data-icon="i-pig" data-title="Купцы и строители">
+  <div class="banner"><span class="ic"><svg><use href="#i-pig"/></svg></span><h2>Купцы и строители</h2><span class="time">+15 мин</span></div>
+  <div class="lead">Собирайте товары, отправляйте свиней на поля, а строители ускорят возведение городов и дорог.</div>
+  <div class="body">
+    <div class="contents">
+      <span class="chip"><b>24</b> тайла (19 с товарами + 1 тайл реки с товаром)</span>
+      <span class="chip"><b>20</b> жетонов товаров: 9 кур, 6 зерна, 5 сукна</span>
+      <span class="chip"><b>6</b> свиней</span><span class="chip"><b>6</b> строителей</span>
+    </div>
+    <p><b>Подготовка:</b> каждый берёт свинью и строителя своего цвета. Жетоны товаров лежат в общем запасе. Тайл реки с товаром добавьте в стопку реки, если играете с ней.</p>
+
+    <h3>Товары</h3>
+    <div class="box s3"><div class="t"><span class="n">3</span>Город с символами товаров</div>
+      Сначала завершённый город считается как обычно. Затем <b>игрок, который его завершил</b>, получает по жетону товара за <b>каждый символ</b> товара в городе. Неважно, чьи рыцари там стояли: торгует тот, кто закрыл город.</div>
+    <div class="box s0"><div class="t">В финальном подсчёте</div>
+      За каждый вид товара игрок, у которого его больше всех, получает <b>10 очков</b>. При ничьей по 10 получают все претенденты.</div>
+    <p><b>Пример на двоих.</b> У красного 3 курицы, 0 зерна, 2 сукна. У синего 2 курицы, 2 зерна, 2 сукна. Красный: 10 за кур + 10 за сукно = 20. Синий: 10 за зерно + 10 за сукно = 20.</p>
+
+    <h3>Строитель</h3>
+    <div class="box s2"><div class="t"><span class="n">2</span>Размещение</div>
+      Когда вы ставите подданного путником или рыцарем и строитель у вас в запасе, его можно <b>добавить</b> к этому подданному. Строителя ставят рядом. Он <b>никогда не стоит один</b>. Если подданного переставили или сняли (например, после подсчёта), строитель возвращается вместе с ним.</div>
+    <div class="box s1"><div class="t"><span class="n">1</span>Продолжение стройки</div>
+      Если в <b>следующих</b> ходах вы продлили своим тайлом дорогу или город, где стоит ваш строитель, переставьте строителя к стопке тайлов. Пока он там, он не в запасе, и его нельзя выставить. Строителя переносят к стопке, даже если этим тайлом область завершилась.</div>
+    <div class="box s0"><div class="t">Второй ход</div>
+      Если в конце хода ваш строитель стоит у стопки, заберите его в запас и <b>сразу сыграйте ещё один ход</b>. Потом очередь продолжается по часовой стрелке.</div>
+    <div class="note">Сама установка строителя <b>никогда</b> не даёт второй ход. Он появляется только при продолжении области, где строитель <b>уже стоит</b>. Строитель, выставленный во втором ходу, ещё один дополнительный ход не даёт.</div>
+    <p>Сила строителя 0. После подсчёта он уходит в запас вместе со своим подданным.</p>
+
+    <h3>Свинья</h3>
+    <div class="box s2"><div class="t"><span class="n">2</span>Размещение</div>Когда вы кладёте крестьянина и свинья у вас в запасе, её можно добавить к крестьянину. Свинья <b>никогда не стоит одна</b> и возвращается вместе со своим крестьянином.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт свиней</div>
+      Когда <b>завершён и подсчитан город, в котором есть хотя бы 1 герб</b>, проходит подсчёт <b>всех</b> свиней. Каждый владелец свиньи получает <b>3 очка за каждый завершённый город</b>, граничащий с полем, где стоит свинья. Перевес не важен. Первым считает активный игрок, дальше по часовой стрелке. После этого свинья возвращается в запас, а крестьянина при желании тоже можно забрать.</div>
+    <p>В финальном подсчёте свинья очков не приносит. Её сила 0.</p>
+
+    <h3>Особые тайлы</h3>
+    <ul>
+      <li><b>Тайл с уборной:</b> дорога обрывается посреди поля.</li>
+      <li><b>Тайл с монастырём и двумя дорогами:</b> одна дорога кончается посреди поля, другая у монастыря. Поле между концом дороги и монастырём соединено с остальным полем.</li>
+      <li><b>Мост</b> не завершает дороги: одна идёт слева направо, другая сверху вниз. Поля под мостом не соединяются, мост их разделяет.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="flying" data-group="Дополнения" data-icon="i-wing" data-title="Летательные машины">
+  <div class="banner"><span class="ic"><svg><use href="#i-wing"/></svg></span><h2>Летательные машины</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Ваши подданные могут взлететь, но никогда не знаешь, где приземлишься.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов</span><span class="chip"><b>1</b> кубик полёта (1, 1, 2, 2, 3, 3)</span></div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Полёт</div>
+      <p>Выложив тайл с летательной машиной, можно поставить обычного или большого подданного как обычно <b>или</b> отправить его на машине.</p>
+      <ol>
+        <li>Машина летит по направлению своей стрелки: <b>по прямой</b> или <b>по диагонали</b>.</li>
+        <li>Бросьте кубик и сдвиньте подданного на столько тайлов, сколько выпало (1–3).</li>
+        <li>На тайле приземления подданного <b>обязательно</b> ставят на <b>незавершённую дорогу, город или монастырь</b>, даже если там уже кто-то есть. Там он становится путником, рыцарем или монахом.</li>
+        <li>На <b>поле</b> с машины ставить нельзя.</li>
+      </ol>
+      <p>Если поставить некуда (нет тайла, всё завершено, только поле), подданный возвращается в запас. Поставить вместо него другого <b>нельзя</b>.</p>
+    </div>
+    <div class="note tip">Это единственный способ поставить подданного в уже <b>занятую</b> область и отобрать перевес.</div>
+  </div>
+</section>
+
+<section class="chapter" id="dispatches" data-group="Дополнения" data-icon="i-scroll" data-title="Депеши">
+  <div class="banner"><span class="ic"><svg><use href="#i-scroll"/></svg></span><h2>Депеши</h2><span class="time">+10 мин</span></div>
+  <div class="lead">Королева разослала герольдов. Богатство и почёт ждут того, кто мудро воспользуется их вестями.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов депеш</span><span class="chip"><b>6</b> герольдов</span></div>
+    <p><b>Подготовка:</b> перемешайте депеши и положите стопкой рубашкой вверх рядом с треком очков. Каждый ставит своего герольда на <b>клетку 0</b>. Теперь у каждого <b>два маркера очков</b>: обычный подданный и герольд.</p>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>
+      <p>Получив очки, решите, какой маркер двигать: обычного подданного <b>или</b> герольда. Даже если за ход подсчитано несколько областей, все очки идут <b>одному</b> маркеру.</p>
+      <p>Если в <b>ваш ход</b> в конце шага 3 любой ваш маркер стоит на <b>тёмной клетке</b> (0, 5, 10, 15…), возьмите <b>1 депешу</b> и выберите:</p>
+      <ul><li>выполнить написанное на ней действие, <b>или</b></li><li>взять <b>2 очка</b> (число в правом нижнем углу).</li></ul>
+      <p>Затем положите депешу под низ стопки. Больше 1 депеши за ход не берут.</p>
+    </div>
+    <h3>Тайлы депеш</h3>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h4>Самый маленький город</h4>Выберите город, где у вас есть хотя бы 1 рыцарь. Если таких городов несколько, берите тот, что сейчас стоит меньше всех. Подсчитайте его как в финале, будто у вас перевес. Рыцарь <b>остаётся</b> на месте.</div>
+      <div class="card"><span class="num">2</span><h4>Самая короткая дорога</h4>То же, что депеша 1, но для дорог и путников.</div>
+      <div class="card"><span class="num">3</span><h4>Самый маленький монастырь</h4>То же, что депеша 1, но для монастырей и монахов или аббатов.</div>
+      <div class="card"><span class="num">4</span><h4>Дополнительный ход</h4>Сыграйте ещё один ход, затем игра идёт по обычному порядку. Со строителями возможно даже 3 хода подряд.</div>
+      <div class="card"><span class="num">5</span><h4>2 очка за герб</h4>По 2 очка за каждый герб во всех городах, где у вас есть хотя бы 1 рыцарь. Перевес не важен.</div>
+      <div class="card"><span class="num">6</span><h4>2 очка за рыцаря</h4>По 2 очка за каждого вашего рыцаря на поле. Рыцари остаются на месте.</div>
+      <div class="card"><span class="num">7</span><h4>2 очка за крестьянина</h4>По 2 очка за каждого вашего крестьянина. Крестьяне остаются на месте.</div>
+      <div class="card"><span class="num">8</span><h4>Оценка подданного</h4>Выберите дорогу, город, монастырь или поле, где у вас есть хотя бы 1 подданный. Если у вас там перевес, получите очки как в финальном подсчёте и верните 1 подданного из этой области в запас. Если перевеса нет, можно забрать 1 своего подданного откуда угодно, без очков.</div>
+    </div>
+    <div class="box s0"><div class="t">Финальный подсчёт</div>Перед финальным подсчётом сложите очки обоих маркеров. Обычного подданного поставьте на клетку суммы, герольда уберите в коробку. Дальше подсчёт как обычно. В финале депеши не берут.</div>
+  </div>
+</section>
+
+<section class="chapter" id="ferries" data-group="Дополнения" data-icon="i-boat" data-title="Паромы">
+  <div class="banner"><span class="ic"><svg><use href="#i-boat"/></svg></span><h2>Паромы</h2><span class="time">+10 мин</span></div>
+  <div class="lead">Паромы перевозят через озёра и соединяют дороги между собой.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов с озером</span><span class="chip"><b>8</b> паромов</span></div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Положить и направить паром</div>
+      Выложив тайл с <b>озером</b>, можно поставить на него подданного как обычно. <b>Затем</b>, независимо от того, ставили ли вы подданного, возьмите паром и положите на озеро так, чтобы он соединил концы <b>ровно двух</b> дорог, подходящих к озеру. Теперь это одна общая дорога. Неподключённые концы дорог у озера считаются концами дорог.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Переставить паром</div>
+      Если ваш тайл <b>продлил дорогу, частью которой является паром</b>, этот паром можно переставить: соединить дорогу с другой или даже отсоединить её от только что продлённой.<br>
+      Если на продлённой дороге несколько паромов, переставлять можно только <b>ближайший</b> к выложенному тайлу. Если ближайших несколько, выбирайте любой.<br>
+      Перестановка парома может снова сделать уже подсчитанную дорогу незавершённой. Тогда позже её можно подсчитать ещё раз.</div>
+    <div class="note">Все три действия можно сделать за один ход, строго в таком порядке: <b>I.</b> поставить подданного, <b>II.</b> положить и направить паром, <b>III.</b> переставить паром.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>Если тайл с озером и паром завершили дорогу или другую область, её считают как обычно. В финале дороги с паромами считаются как обычные дороги.</div>
+    <h4>Сочетания</h4>
+    <ul>
+      <li><b>С тавернами:</b> озёра из «Таверн и соборов» с паромами не связаны. Дорога, у которой есть озеро парома, но нет таверны, по-прежнему даёт 1 очко за тайл.</li>
+      <li><b>Со строителями:</b> перестановка парома, продлевающая дорогу, строителя <b>не</b> активирует. Для этого дорогу надо продлить тайлом на шаге 1.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapter" id="gold" data-group="Дополнения" data-icon="i-gold" data-title="Золотые прииски">
+  <div class="banner"><span class="ic"><svg><use href="#i-gold"/></svg></span><h2>Золотые прииски</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Золото рассыпано по всей земле, но сколько стоит каждый слиток, станет известно только в конце.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов</span><span class="chip"><b>16</b> золотых слитков</span><span class="chip"><b>1</b> таблица подсчёта</span></div>
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл с золотом</div>Выложив тайл с символом золота, положите <b>1 слиток на него</b> и <b>ещё 1</b> на любой соседний тайл, по стороне или по диагонали. Слиток можно класть в любую область тайла.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>
+      Когда область завершена и у кого-то в ней перевес, он получает очки как обычно. Затем, если на тайлах этой области есть золото, он забирает <b>все</b> слитки оттуда. Для дорог и городов это все их тайлы, для монастыря — сам монастырь и 8 тайлов вокруг.<br>
+      Если одновременно считаются несколько областей с золотом, порядок выбирает активный игрок.<br>
+      При ничьей в перевесе слитки делят <b>по одному</b>, начиная с активного игрока и дальше по часовой стрелке.</div>
+    <div class="note">Аббат приносит золото только если монастырь или сад <b>завершён</b>. Досрочный уход аббата золота не даёт.</div>
+    <div class="box s0"><div class="t">Финальный подсчёт</div>
+      Перед финалом слитки, оставшиеся на поле, уберите в коробку. Каждый считает свои слитки. Чем их больше, тем дороже <b>каждый</b>:
+      <div class="tbl-wrap"><table class="gold-tbl" style="max-width:340px"><tr><th>Слитков</th><th>Очков за каждый</th></tr><tr><td>1–3</td><td>1</td></tr><tr><td>4–6</td><td>2</td></tr><tr><td>7–9</td><td>3</td></tr><tr><td>10+</td><td>4</td></tr></table></div>
+      <div class="field" style="max-width:340px"><label for="goldN">Посчитать: сколько у вас слитков?</label><input id="goldN" type="number" min="0" max="16" value="7"></div>
+      <p id="goldOut" style="font-weight:700"></p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="magic" data-group="Дополнения" data-icon="i-hat" data-title="Маг и ведьма">
+  <div class="banner"><span class="ic"><svg><use href="#i-hat"/></svg></span><h2>Маг и ведьма</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Присутствие мага вдохновляет жителей, а к тому, на что упал взгляд ведьмы, боятся прикасаться.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов</span><span class="chip"><b>1</b> маг (фиолетовый)</span><span class="chip"><b>1</b> ведьма (оранжевая)</span></div>
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл с символом магии</div>
+      Выложив такой тайл, игрок <b>обязан</b> взять мага или ведьму, на выбор, с текущего места (иногда это место рядом с полем) и поставить на <b>незавершённый город или дорогу</b>.
+      <ul>
+        <li>Нельзя ставить в область, где уже стоит вторая фигура.</li>
+        <li>Нельзя возвращать фигуру в ту же область, откуда её взяли.</li>
+        <li>Если подходящей незавершённой области нет, одну из фигур нужно снять и положить рядом с полем.</li>
+        <li>Если области с магом и ведьмой соединились, одну из фигур сразу переставьте в другую допустимую область.</li>
+      </ul>
+      Всё это делается <b>до</b> установки подданного и подсчёта.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Подданные</div>Подданных можно ставить в области с магом или ведьмой по обычным правилам: обе фигуры нейтральны.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>Подсчёт</div>
+      <ul>
+        <li><b>Маг:</b> каждый <b>тайл</b> области даёт <b>+1 очко</b>. Гербы в эту прибавку не входят.</li>
+        <li><b>Ведьма:</b> игрок получает <b>половину</b> обычных очков за область с округлением вверх. Считаются все очки: гербы, соборы и прочее.</li>
+      </ul>
+      После подсчёта области фигуру снимают и кладут рядом с полем.</div>
+    <p><b>Примеры.</b> Город из 8 тайлов с 2 гербами (обычно 20 очков) с магом даёт 28, и столько получает каждый участник ничьей. Дорога на 5 очков с ведьмой даёт 3. Дорога из 3 тайлов с магом даёт 3 + 3 = 6.</p>
+    <p>В финальном подсчёте маг и ведьма меняют стоимость областей точно так же.</p>
+  </div>
+</section>
+
+<section class="chapter" id="bandits" data-group="Дополнения" data-icon="i-bag" data-title="Бандиты">
+  <div class="banner"><span class="ic"><svg><use href="#i-bag"/></svg></span><h2>Бандиты</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Бандиты грабят честных жителей. Когда кто-то получает очки, бандиты требуют свою долю.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>8</b> тайлов с мешком</span><span class="chip"><b>6</b> бандитов</span></div>
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл с мешком</div>
+      Если кто-то вытянул тайл с символом мешка, <b>до его выкладки</b> каждый игрок, начиная с активного и по часовой стрелке, ставит своего бандита на трек очков. Ставить можно только на клетку, где стоит <b>хотя бы один маркер другого игрока</b>.<br>
+      Если бандит активного игрока уже стоит на треке, тот может его переставить. Остальные игроки свои уже стоящие бандиты не двигают. На одной клетке могут стоять несколько маркеров и бандитов.</div>
+    <div class="box s3"><div class="t"><span class="n">3</span>«Кража» очков</div>
+      Когда игрок получает очки и сдвигает маркер, все бандиты, стоявшие с ним на одной клетке, <b>срабатывают</b>. Игрок получает свои очки полностью. Владельцы сработавших бандитов <b>сразу</b> получают <b>половину этих очков</b> с округлением вверх. Затем сработавшие бандиты возвращаются к владельцам.
+      <ul>
+        <li>Бандиты <b>не срабатывают</b> на очки, полученные кражей. Они просто едут вместе с маркером на новую клетку.</li>
+        <li>Если сработать могут сразу несколько подсчётов, игрок, который получает очки, выбирает, какой подсчёт активирует бандитов.</li>
+      </ul></div>
+    <p><b>Пример.</b> Красный получил 5 очков, и синий бандит стоял рядом. Синий сразу получает 3. Если на клетке синего маркера стоял жёлтый бандит, он с этих 3 очков ничего не крадёт, а переезжает вместе с синим маркером.</p>
+    <div class="box s0"><div class="t">Финальный подсчёт</div>Перед финалом каждый игрок, чей бандит ещё стоит на треке, получает <b>3 очка</b> и забирает бандита.</div>
+  </div>
+</section>
+
+<section class="chapter" id="crop" data-group="Дополнения" data-icon="i-wheat" data-title="Круги на полях">
+  <div class="banner"><span class="ic"><svg><use href="#i-wheat"/></svg></span><h2>Круги на полях</h2><span class="time">+5 мин</span></div>
+  <div class="lead">Таинственные знаки в полях влияют на жизнь рыцарей, крестьян и путников.</div>
+  <div class="body">
+    <div class="contents"><span class="chip"><b>6</b> тайлов с кругами</span></div>
+    <div class="box s1"><div class="t"><span class="n">1</span>Тайл</div>Тайл с кругом выкладывается, и ход играется как обычно. Круги разделяют дороги и поля. В <b>конце</b> своего хода игрок обязан разыграть эффект круга.</div>
+    <div class="box s2"><div class="t"><span class="n">2</span>Подданные</div>Ставить подданного <b>на сам круг нельзя</b>.</div>
+    <div class="box s0"><div class="t">Эффект круга — в конце хода</div>
+      Вид круга определяет, каких подданных он касается:
+      <div class="tbl-wrap"><table>
+        <tr><th>Круг</th><th>Действует на</th></tr>
+        <tr><td>Вилы</td><td>крестьян (поля)</td></tr>
+        <tr><td>Булава</td><td>путников (дороги)</td></tr>
+        <tr><td>Щит</td><td>рыцарей (города)</td></tr>
+      </table></div>
+      Активный игрок выбирает один вариант:
+      <ul>
+        <li><b>A — Добавить:</b> поставить ещё одного подданного этого типа в область, где у игрока уже есть хотя бы один такой. Ставить можно на любой тайл этой области.</li>
+        <li><b>B — Забрать:</b> вернуть в запас одного своего подданного этого типа.</li>
+      </ul>
+      Выбранный вариант выполняют <b>все</b>, начиная с игрока слева от активного и по часовой стрелке. Активный выполняет последним. У кого нет подданных нужного типа, тот пропускает действие.</div>
+    <div class="note">Даже если у активного игрока нет подданных нужного типа, он всё равно выбирает A или B.</div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+
+<section class="chapter" id="builder" data-group="Инструменты" data-icon="i-turn" data-title="Конструктор хода">
+  <div class="banner"><span class="ic"><svg><use href="#i-turn"/></svg></span><h2>Конструктор хода</h2></div>
+  <div class="body">
+    <p>Отметьте дополнения, с которыми играете. Ниже появится полный порядок действий в ход. Выбор запоминается на этом устройстве.</p>
+    <div class="tool">
+      <div class="toggles" id="expToggles"></div>
+      <div id="turnOut"></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="endbuilder" data-group="Инструменты" data-icon="i-flag" data-title="Чек-лист финала">
+  <div class="banner"><span class="ic"><svg><use href="#i-flag"/></svg></span><h2>Чек-лист финального подсчёта</h2></div>
+  <div class="body">
+    <p>Использует те же дополнения, что отмечены в конструкторе хода. Отмечайте пункты по мере выполнения.</p>
+    <div class="tool"><div id="endOut"></div></div>
+  </div>
+</section>
+
+<section class="chapter" id="calc" data-group="Инструменты" data-icon="i-calc" data-title="Калькулятор очков">
+  <div class="banner"><span class="ic"><svg><use href="#i-calc"/></svg></span><h2>Калькулятор очков</h2></div>
+  <div class="body">
+    <div class="tool">
+      <div class="calc-grid">
+        <div class="field"><label>Что считаем</label>
+          <div class="seg" id="cType">
+            <button data-v="road" class="on">Дорога</button><button data-v="city">Город</button><button data-v="mon">Монастырь</button><button data-v="field">Поле</button>
+          </div></div>
+        <div class="field"><label>Когда</label>
+          <div class="seg" id="cWhen"><button data-v="done" class="on">Завершена</button><button data-v="end">Финал, не завершена</button></div></div>
+        <div class="field" data-for="road city"><label for="cTiles">Тайлов в области</label><input id="cTiles" type="number" min="1" value="4"></div>
+        <div class="field" data-for="city"><label for="cShields">Гербов</label><input id="cShields" type="number" min="0" value="1"></div>
+        <div class="field" data-for="mon"><label for="cNb">Соседних тайлов (0–8)</label><input id="cNb" type="number" min="0" max="8" value="8"></div>
+        <div class="field" data-for="field"><label for="cCities">Завершённых городов рядом</label><input id="cCities" type="number" min="0" value="3"></div>
+        <div class="field" data-for="road"><label class="check"><input type="checkbox" id="cInn"> Есть таверна</label></div>
+        <div class="field" data-for="city"><label class="check"><input type="checkbox" id="cCat"> Есть собор</label></div>
+        <div class="field" data-for="road city"><label>Маг / ведьма</label>
+          <div class="seg" id="cMagic"><button data-v="none" class="on">Нет</button><button data-v="mage">Маг</button><button data-v="witch">Ведьма</button></div></div>
+      </div>
+      <div class="result"><div class="pts" id="cPts">4</div><div class="how" id="cHow"></div></div>
+    </div>
+    <h4>Шпаргалка</h4>
+    <div class="tbl-wrap"><table>
+      <tr><th>Что</th><th>Очки</th></tr>
+      <tr><td>Дорога</td><td>1 / тайл (с таверной 2 / тайл, если завершена)</td></tr>
+      <tr><td>Город</td><td>2 / тайл + 2 / герб (с собором по 3); в финале 1 + 1</td></tr>
+      <tr><td>Монастырь, сад</td><td>9; в финале 1 + соседи</td></tr>
+      <tr><td>Поле</td><td>3 за каждый соседний завершённый город (только финал)</td></tr>
+      <tr><td>Свинья</td><td>3 за каждый завершённый город у поля, когда закрыт город с гербом</td></tr>
+      <tr><td>Маг</td><td>+1 за каждый тайл области</td></tr>
+      <tr><td>Ведьма</td><td>½ очков, округление вверх</td></tr>
+      <tr><td>Бандит</td><td>½ чужих очков, округление вверх; в финале 3, если стоит на треке</td></tr>
+      <tr><td>Товары</td><td>10 за большинство в каждом виде (финал)</td></tr>
+      <tr><td>Золото</td><td>1–3 → 1, 4–6 → 2, 7–9 → 3, 10+ → 4 за каждый слиток</td></tr>
+      <tr><td>Депеша</td><td>действие или 2 очка</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="chapter" id="pieces" data-group="Справочник" data-icon="i-meeple" data-title="Фигурки">
+  <div class="banner"><span class="ic"><svg><use href="#i-meeple"/></svg></span><h2>Фигурки</h2></div>
+  <div class="body">
+    <div class="tbl-wrap"><table>
+      <tr><th>Фигурка</th><th>Тип</th><th>Сила</th><th>Куда ставится</th><th>Особенность</th></tr>
+      <tr><td>Обычный подданный</td><td>подданный</td><td>1</td><td>дорога, город, монастырь, поле</td><td>7 в запасе + 1 маркер очков</td></tr>
+      <tr><td>Большой подданный</td><td>подданный</td><td>2</td><td>дорога, город, монастырь, поле</td><td>вместо обычного, в свободную область</td></tr>
+      <tr><td>Аббат</td><td>особый</td><td>1</td><td>монастырь, сад</td><td>можно забрать досрочно с очками</td></tr>
+      <tr><td>Строитель</td><td>особый</td><td>0</td><td>дорога, город (с путником или рыцарем)</td><td>даёт второй ход</td></tr>
+      <tr><td>Свинья</td><td>особый</td><td>0</td><td>поле (с крестьянином)</td><td>3 за город, когда закрыт город с гербом</td></tr>
+      <tr><td>Герольд</td><td>маркер очков</td><td>—</td><td>трек очков</td><td>второй маркер для депеш</td></tr>
+      <tr><td>Бандит</td><td>маркер</td><td>—</td><td>трек очков</td><td>крадёт половину очков</td></tr>
+      <tr><td>Маг, ведьма</td><td>нейтральные</td><td>—</td><td>незавершённые город или дорога</td><td>+1 за тайл / половина очков</td></tr>
+      <tr><td>Паром</td><td>нейтральный</td><td>—</td><td>озеро</td><td>соединяет две дороги</td></tr>
+      <tr><td>Золотой слиток</td><td>нейтральный</td><td>—</td><td>любой тайл</td><td>ценность растёт с количеством</td></tr>
+      <tr><td>Кубик полёта</td><td>—</td><td>—</td><td>—</td><td>грани 1, 1, 2, 2, 3, 3</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="chapter" id="tiles" data-group="Справочник" data-icon="i-grid" data-title="Каталог тайлов">
+  <div class="banner"><span class="ic"><svg><use href="#i-grid"/></svg></span><h2>Каталог тайлов</h2></div>
+  <div class="body">
+    <h3>Базовая игра: 72 тайла</h3>
+    <p>Схемы ниже упрощённые: красно-коричневое — город, светлые линии — дороги, зелёное — поле. Цифра в бейдже показывает, сколько таких тайлов в коробке. Стартовый тайл выглядит так же, как D, но у него тёмная рубашка.</p>
+    <div class="tiles" id="baseTiles"></div>
+    <h4>Маленькие рисунки на тайлах</h4>
+    <p>В скобках в списке тайлов буклета указано, что нарисовано на тайле. Для правил важен только <b>сад (G)</b>, куда ставится <a href="#abbot">аббат</a>. Остальные рисунки декоративные.</p>
+    <div class="contents">
+      <span class="chip"><b>G</b> сад</span><span class="chip"><b>B</b> хозяйство</span><span class="chip"><b>K</b> коровник</span><span class="chip"><b>E</b> подворье</span><span class="chip"><b>S</b> свинарник</span><span class="chip"><b>T</b> водонапорная башня</span><span class="chip"><b>W</b> разбойник</span>
+    </div>
+    <h3>Тайлы дополнений</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Дополнение</th><th>Тайлов</th><th>Как узнать</th><th>Что на них</th></tr>
+      <tr><td><a href="#river">Река</a></td><td>12</td><td>тёмная рубашка, река</td><td>исток, озеро, повороты, мосты, город и монастырь у реки</td></tr>
+      <tr><td><a href="#crop">Круги на полях</a></td><td>6</td><td>колос</td><td>2 вил, 2 булавы, 2 щита</td></tr>
+      <tr><td><a href="#inns">Таверны и соборы</a></td><td>24</td><td>силуэт подданного</td><td>2 собора, таверны у озёр, особые перекрёстки</td></tr>
+      <tr><td><a href="#traders">Купцы и строители</a></td><td>24</td><td>свинья</td><td>города с товарами (куры, зерно, сукно), мост, уборная</td></tr>
+      <tr><td><a href="#flying">Летательные машины</a></td><td>8</td><td>крыло</td><td>машина со стрелкой направления</td></tr>
+      <tr><td><a href="#dispatches">Депеши</a></td><td>8</td><td>свиток</td><td>8 разных депеш (отдельная стопка)</td></tr>
+      <tr><td><a href="#ferries">Паромы</a></td><td>8</td><td>лодка</td><td>озёра, к которым подходят 3–4 дороги</td></tr>
+      <tr><td><a href="#gold">Золотые прииски</a></td><td>8 + таблица</td><td>слиток</td><td>символ слитка на тайле</td></tr>
+      <tr><td><a href="#magic">Маги</a></td><td>8</td><td>шляпа</td><td>символ шляпы на тайле</td></tr>
+      <tr><td><a href="#bandits">Бандиты</a></td><td>8</td><td>мешок</td><td>символ мешка на тайле</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<div class="noresult" id="noresult">Ничего не найдено. Попробуйте другое слово.</div>
+
+<footer>Неофициальный справочник по правилам Carcassonne Big Box (польское издание V3.1), пересказ на русском.<br>Carcassonne © Hans im Glück. Автор игры — Klaus-Jürgen Wrede.</footer>
+</main>
+</div>
+
+<button class="toTop" id="toTop" aria-label="Наверх">↑</button>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- nav ---------- */
+const nav=$('#nav'), sections=$$('section.chapter');
+let lastGroup=null;
+sections.forEach(s=>{
+  const g=s.dataset.group;
+  if(g!==lastGroup){const h=document.createElement('h5');h.textContent=g;nav.appendChild(h);lastGroup=g;}
+  const a=document.createElement('a');a.href='#'+s.id;a.dataset.id=s.id;
+  a.innerHTML='<span class="ic"><svg><use href="#'+s.dataset.icon+'"/></svg></span><span>'+s.dataset.title+'</span>';
+  nav.appendChild(a);
+});
+// hero grid with expansions
+const hg=$('#heroGrid');
+sections.filter(s=>['Дополнения','Инструменты'].includes(s.dataset.group)).forEach(s=>{
+  const a=document.createElement('a');a.href='#'+s.id;
+  a.innerHTML='<span class="ic"><svg><use href="#'+s.dataset.icon+'"/></svg></span>'+s.dataset.title;hg.appendChild(a);
+});
+const links=$$('nav.side a');
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.dataset.id===e.target.id));
+    const act=nav.querySelector('a.active'); if(act&&window.innerWidth>900){const r=act.getBoundingClientRect(),nr=nav.getBoundingClientRect(); if(r.top<nr.top||r.bottom>nr.bottom) act.scrollIntoView({block:'nearest'});}}});
+},{rootMargin:'-70px 0px -70% 0px'});
+sections.forEach(s=>io.observe(s));
+const closeNav=()=>document.body.classList.remove('nav-open');
+$('#menuBtn').onclick=()=>document.body.classList.toggle('nav-open');
+$('#overlay').onclick=closeNav;
+nav.addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
+const tt=$('#toTop');
+addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>600),{passive:true});
+tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* ---------- search ---------- */
+const originals=new Map();
+const interactive=s=>!!s.querySelector('input,button,.tool');
+let st;
+$('#q').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>doSearch(e.target.value.trim()),150)});
+function doSearch(q){
+  let any=false;
+  if(!originals.size) sections.forEach(s=>originals.set(s,s.querySelector('.body').innerHTML));
+  sections.forEach(s=>{
+    const body=s.querySelector('.body');
+    if(!interactive(s) && body.innerHTML!==originals.get(s)) body.innerHTML=originals.get(s);
+    const link=nav.querySelector('a[data-id="'+s.id+'"]');
+    if(!q){s.style.display='';link.classList.remove('hidden');any=true;return;}
+    const hit=(s.textContent+' '+s.dataset.title).toLowerCase().includes(q.toLowerCase());
+    s.style.display=hit?'':'none';link.classList.toggle('hidden',!hit);
+    if(hit){any=true; if(!interactive(s)) highlight(body,q);}
+  });
+  $$('nav.side h5').forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==='A'){if(!n.classList.contains('hidden'))vis=true;n=n.nextElementSibling}h.style.display=vis?'':'none'});
+  $('#intro').style.display=q?'none':'';
+  if(q) scrollTo({top:0});
+  $('#noresult').style.display=any?'none':'block';
+}
+function highlight(root,q){
+  const src=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const re=new RegExp(src,'gi'), t1=new RegExp(src,'i');
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+  while(w.nextNode()) if(t1.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+  nodes.forEach(n=>{const span=document.createElement('span');span.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>'<mark>'+m+'</mark>');n.replaceWith(span)});
+}
+
+/* ---------- tile drawings ---------- */
+const MID={N:[50,0],E:[100,50],S:[50,100],W:[0,50],C:[50,50]};
+const ROT={N:0,E:90,S:180,W:270};
+function cityPath(g){
+  const k=[...g].sort().join('');
+  if(g.length===4) return {d:'M0 0H100V100H0Z',r:0};
+  if(g.length===1) return {d:'M0 0H100Q50 42 0 0Z',r:ROT[g[0]]};
+  if(g.length===3){const miss='NESW'.split('').find(x=>!g.includes(x));return {d:'M0 0H100V100Q50 50 0 100Z',r:{S:0,W:90,N:180,E:270}[miss]};}
+  if(k==='EW') return {d:'M0 0Q50 34 100 0V100Q50 66 0 100Z',r:0};
+  if(k==='NS') return {d:'M0 0Q50 34 100 0V100Q50 66 0 100Z',r:90};
+  return {d:'M0 0H100L0 100Z',r:{NW:0,EN:90,ES:180,SW:270}[k]};
+}
+function tileSVG(t){
+  let s='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Тайл '+t.id+'">';
+  s+='<rect width="100" height="100" fill="#7fb045"/><rect width="100" height="100" fill="url(#grass'+t.id+')" opacity=".35"/>';
+  s+='<defs><pattern id="grass'+t.id+'" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M2 6l1-3M6 7l1-4" stroke="#5c8a2e" stroke-width=".8"/></pattern><pattern id="roofs'+t.id+'" width="10" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#c9683f"/><path d="M0 4h5V0M5 8V4h5" stroke="#a24b2a" stroke-width=".9" fill="none"/></pattern></defs>';
+  (t.roads||[]).forEach(r=>{
+    const a=MID[r[0]],b=MID[r[1]];const d=r[1]==='C'?'M'+a+' L'+b:'M'+a+' Q50 50 '+b;
+    s+='<path d="'+d+'" stroke="#8c7a5a" stroke-width="10" fill="none" stroke-linecap="butt"/><path d="'+d+'" stroke="#f7f3e8" stroke-width="7" fill="none"/>';
+  });
+  (t.city||[]).forEach(g=>{const c=cityPath(g);
+    s+='<g transform="rotate('+c.r+' 50 50)"><path d="'+c.d+'" fill="url(#roofs'+t.id+')" stroke="#efe3c4" stroke-width="3.5" stroke-linejoin="round"/></g>';});
+  if(t.village) s+='<g transform="translate(50 50)"><rect x="-9" y="-6" width="18" height="12" fill="#e9dcc0" stroke="#6b5338"/><path d="M-11-6 0-14 11-6Z" fill="#b5532f" stroke="#6b5338"/></g>';
+  if(t.mon) s+='<g transform="translate(50 52)"><rect x="-13" y="-6" width="26" height="16" fill="#efe6d2" stroke="#5b4630"/><path d="M-15-6 0-15 15-6Z" fill="#b5532f" stroke="#5b4630"/><rect x="-3" y="-24" width="6" height="12" fill="#efe6d2" stroke="#5b4630"/><path d="M-4-24 0-30 4-24Z" fill="#b5532f"/><rect x="-3" y="2" width="6" height="8" fill="#5b4630"/></g>';
+  if(t.shield) s+='<g transform="translate(14 10)"><path d="M0 0h14v7c0 5-4 8-7 9-3-1-7-4-7-9z" fill="#fff" stroke="#1f4a85" stroke-width="1.4"/><path d="M0 0h7v7H0zM7 7h7c0 5-4 8-7 9z" fill="#1f4a85"/></g>';
+  return s+'</svg>';
+}
+const base=[
+ {id:'A',n:2,mon:1,roads:[['S','C']],d:'Монастырь с дорогой'},
+ {id:'B',n:4,mon:1,d:'Монастырь'},
+ {id:'C',n:1,city:[['N','E','S','W']],shield:1,d:'Город на весь тайл, герб'},
+ {id:'D',n:4,city:[['N']],roads:[['W','E']],d:'Город + прямая дорога'},
+ {id:'E',n:5,city:[['N']],d:'Город с одной стороны'},
+ {id:'F',n:2,city:[['W','E']],shield:1,d:'Город насквозь, герб'},
+ {id:'G',n:1,city:[['N','S']],d:'Город насквозь'},
+ {id:'H',n:3,city:[['W'],['E']],d:'Два города напротив'},
+ {id:'I',n:2,city:[['N'],['W']],d:'Два города углом'},
+ {id:'J',n:3,city:[['N']],roads:[['E','S']],d:'Город + поворот'},
+ {id:'K',n:3,city:[['N']],roads:[['W','S']],d:'Город + поворот'},
+ {id:'L',n:3,city:[['N']],roads:[['W','C'],['E','C'],['S','C']],village:1,d:'Город + развилка'},
+ {id:'M',n:2,city:[['N','W']],shield:1,d:'Угол города, герб'},
+ {id:'N',n:3,city:[['N','W']],d:'Угол города'},
+ {id:'O',n:2,city:[['N','W']],shield:1,roads:[['E','S']],d:'Угол + дорога, герб'},
+ {id:'P',n:3,city:[['N','W']],roads:[['E','S']],d:'Угол + дорога'},
+ {id:'Q',n:1,city:[['N','W','E']],shield:1,d:'Город с 3 сторон, герб'},
+ {id:'R',n:3,city:[['N','W','E']],d:'Город с 3 сторон'},
+ {id:'S',n:2,city:[['N','W','E']],shield:1,roads:[['S','C']],d:'3 стороны + ворота, герб'},
+ {id:'T',n:1,city:[['N','W','E']],roads:[['S','C']],d:'3 стороны + ворота'},
+ {id:'U',n:8,roads:[['N','S']],d:'Прямая дорога'},
+ {id:'V',n:9,roads:[['W','S']],d:'Поворот дороги'},
+ {id:'W',n:4,roads:[['W','C'],['E','C'],['S','C']],village:1,d:'Развилка на 3'},
+ {id:'X',n:1,roads:[['N','C'],['E','C'],['S','C'],['W','C']],village:1,d:'Перекрёсток на 4'}
+];
+$('#baseTiles').innerHTML=base.map(t=>'<div class="tile">'+tileSVG(t)+'<b>'+t.id+'</b><span class="cnt">×'+t.n+'</span><br>'+t.d+'</div>').join('');
+
+/* ---------- turn builder ---------- */
+const EXP=[
+ ['farmers','Крестьяне','i-wheat'],['river','Река','i-waves'],['abbot','Аббат','i-abbot'],['inns','Таверны и соборы','i-meeple'],
+ ['traders','Купцы и строители','i-pig'],['flying','Летательные машины','i-wing'],['dispatches','Депеши','i-scroll'],
+ ['ferries','Паромы','i-boat'],['gold','Золото','i-gold'],['magic','Маги','i-hat'],['bandits','Бандиты','i-bag'],['crop','Круги на полях','i-wheat']
+];
+const NAME=Object.fromEntries(EXP.map(e=>[e[0],e[1]]));
+let on=new Set(store.get('cbx-exp',[]));
+$('#expToggles').innerHTML=EXP.map(e=>'<label class="tg"><input type="checkbox" value="'+e[0]+'"'+(on.has(e[0])?' checked':'')+'><span><svg width="14" height="14" fill="currentColor"><use href="#'+e[2]+'"/></svg>'+e[1]+'</span></label>').join('');
+$('#expToggles').addEventListener('change',e=>{e.target.checked?on.add(e.target.value):on.delete(e.target.value);store.set('cbx-exp',[...on]);renderTurn();renderEnd();});
+const STEPS=[
+ [1,'bandits','Вытянут тайл с мешком? <b>До выкладки</b> все по очереди ставят бандитов на трек очков.'],
+ [1,'river','Пока не кончилась стопка реки, тяни только из неё и продолжай реку.'],
+ [1,'base','Возьми тайл и выложи его так, чтобы ландшафт продолжался.'],
+ [1,'traders','Продлил дорогу или город, где стоит твой строитель? Поставь строителя к стопке тайлов.'],
+ [1,'gold','Тайл с золотом: 1 слиток на него и 1 на любой соседний (по стороне или диагонали).'],
+ [1,'magic','Тайл со шляпой: переставь мага или ведьму на незавершённый город или дорогу.'],
+ [2,'base','Можно поставить 1 подданного на только что выложенный тайл, в свободную область.'],
+ [2,'farmers','Подданного можно положить на поле крестьянином.'],
+ [2,'inns','Вместо обычного можно поставить большого подданного (сила 2).'],
+ [2,'flying','Тайл с машиной: можно отправить подданного в полёт (бросок кубика 1–3).'],
+ [2,'traders','К путнику или рыцарю можно добавить строителя, к крестьянину — свинью.'],
+ [2,'abbot','Или поставь аббата в монастырь или сад. Если никого не ставил, можно забрать аббата: очки сразу.'],
+ [2,'ferries','Тайл с озером: положи паром так, чтобы он соединил ровно две дороги.'],
+ [2,'ferries','Продлил дорогу с паромом? Можно переставить ближайший паром.'],
+ [3,'magic','Маг в области: +1 за каждый тайл. Ведьма: половина очков. Затем фигуру снять.'],
+ [3,'base','Подсчитай все завершённые области. Подданные возвращаются владельцам.'],
+ [3,'traders','Закрыл город с товарами — забери жетоны. Закрыт город с гербом — подсчёт всех свиней.'],
+ [3,'dispatches','Выбери, какой маркер двигать: подданного или герольда (один на весь ход).'],
+ [3,'bandits','Бандиты на клетке, откуда ушёл маркер, получают половину очков и возвращаются.'],
+ [3,'gold','Победитель области забирает всё золото с её тайлов (при ничьей делят по одному).'],
+ [3,'dispatches','Твой маркер на тёмной клетке (0, 5, 10…)? Возьми депешу: действие или 2 очка.'],
+ [4,'crop','Выложен круг на поле? Выбери A (добавить) или B (забрать), выполняют все, ты последний.'],
+ [4,'traders','Строитель у стопки? Забери его и сыграй ещё один ход.']
+];
+const PH={1:['ph1','1. Выложить тайл'],2:['ph2','2. Поставить подданного'],3:['ph3','3. Подсчёт'],4:['ph4','После хода']};
+function renderTurn(){
+  let h='';
+  [1,2,3,4].forEach(p=>{
+    const st=STEPS.filter(s=>s[0]===p&&(s[1]==='base'||on.has(s[1])));
+    if(!st.length) return;
+    h+='<div class="phase '+PH[p][0]+'"><h4>'+PH[p][1]+'</h4><ol>'+st.map(s=>'<li>'+s[2]+(s[1]!=='base'?'<span class="tag">'+NAME[s[1]]+'</span>':'')+'</li>').join('')+'</ol></div>';
+  });
+  $('#turnOut').innerHTML=h;
+}
+const END=[
+ ['bandits','Каждый, чей бандит стоит на треке, получает 3 очка и забирает бандита.'],
+ ['gold','Слитки, оставшиеся на поле, — в коробку.'],
+ ['dispatches','Сложить очки подданного и герольда, герольда убрать. Депеши больше не тянуть.'],
+ ['base','Незавершённые дороги: 1 за тайл.'],
+ ['inns','Незавершённая дорога с таверной или город с собором: 1 за тайл и герб.'],
+ ['base','Незавершённые города: 1 за тайл + 1 за герб.'],
+ ['base','Незавершённые монастыри: 1 + 1 за каждого соседа.'],
+ ['abbot','Незавершённые сады с аббатом: 1 + 1 за каждого соседа.'],
+ ['magic','Маг и ведьма меняют стоимость своих областей, как во время игры.'],
+ ['farmers','Поля: 3 за каждый соседний завершённый город (свиньи очков не дают).'],
+ ['traders','Товары: 10 очков за большинство по каждому виду (ничья — всем по 10).'],
+ ['gold','Золото: умножить число слитков на их ценность по таблице.'],
+ ['base','Больше всех очков — победа. При ничьей побеждают все.']
+];
+function renderEnd(){
+  const saved=store.get('cbx-end',{});
+  const items=END.filter(e=>e[0]==='base'||on.has(e[0]));
+  $('#endOut').innerHTML=items.map((e,i)=>{const k=e[1].slice(0,24);return '<label class="check" style="margin:6px 0;align-items:flex-start"><input type="checkbox" data-k="'+k+'"'+(saved[k]?' checked':'')+'><span>'+e[1]+(e[0]!=='base'?' <span class="tag" style="font-size:.75rem;background:rgba(59,42,30,.1);border-radius:8px;padding:1px 7px">'+NAME[e[0]]+'</span>':'')+'</span></label>'}).join('')
+    +'<button id="endReset" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:1px solid var(--brown);background:#fff;cursor:pointer;font:inherit">Сбросить отметки</button>';
+  $('#endOut').onchange=ev=>{const s=store.get('cbx-end',{});s[ev.target.dataset.k]=ev.target.checked;store.set('cbx-end',s)};
+  $('#endReset').onclick=()=>{store.set('cbx-end',{});renderEnd()};
+}
+renderTurn();renderEnd();
+
+/* ---------- calculator ---------- */
+const state={type:'road',when:'done',magic:'none'};
+function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));state[key]=b.dataset.v;calc();})}
+seg('#cType','type');seg('#cWhen','when');seg('#cMagic','magic');
+$$('#calc input').forEach(i=>i.addEventListener('input',calc));
+function num(id,min,max){let v=parseInt($(id).value,10);if(isNaN(v))v=min;return Math.max(min,Math.min(max??999,v))}
+function calc(){
+  const {type,when,magic}=state;
+  $$('#calc .field[data-for]').forEach(f=>f.classList.toggle('hidden-f',!f.dataset.for.split(' ').includes(type)));
+  $('#cWhen').closest('.field').classList.toggle('hidden-f',type==='field');
+  let pts=0,how='';
+  if(type==='road'){
+    const n=num('#cTiles',1),inn=$('#cInn').checked;const per=(inn&&when==='done')?2:1;
+    pts=n*per;how=n+' тайл. × '+per+(inn&&when==='done'?' (таверна)':'');
+    if(magic==='mage'){pts+=n;how+=' + '+n+' (маг)'}
+  }else if(type==='city'){
+    const n=num('#cTiles',1),s=num('#cShields',0),cat=$('#cCat').checked;
+    const per=when==='done'?(cat?3:2):1;
+    pts=(n+s)*per;how='('+n+' тайл. + '+s+' герб.) × '+per+(cat&&when==='done'?' (собор)':'')+(when==='end'?' — финал':'');
+    if(magic==='mage'){pts+=n;how+=' + '+n+' (маг)'}
+  }else if(type==='mon'){
+    if(when==='done'){pts=9;how='Завершённый монастырь или сад'}else{const nb=num('#cNb',0,8);pts=1+nb;how='1 + '+nb+' соседей'}
+  }else{
+    const c=num('#cCities',0);pts=3*c;how='3 × '+c+' завершённых городов (только финал)';
+  }
+  if(magic==='witch'&&(type==='road'||type==='city')){const h=Math.ceil(pts/2);how+=' → ведьма: ½ от '+pts;pts=h}
+  $('#cPts').textContent=pts;
+  $('#cHow').innerHTML=how+'<br><small>Бандит рядом с маркером украл бы '+Math.ceil(pts/2)+'.</small>';
+}
+calc();
+
+/* ---------- gold ---------- */
+function gold(){const n=Math.max(0,parseInt($('#goldN').value,10)||0);const v=n===0?0:n<=3?1:n<=6?2:n<=9?3:4;$('#goldOut').textContent=n+' × '+v+' = '+(n*v)+' очков';}
+$('#goldN').addEventListener('input',gold);gold();
+})();
+</script>
+</body>
+</html>
