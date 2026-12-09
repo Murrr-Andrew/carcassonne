@@ -151,6 +151,23 @@ details > div{padding:0 16px 12px}
 .tile b{font-family:"Cormorant Garamond",serif;font-size:1.05rem}
 .tile .cnt{display:inline-block;background:var(--brown);color:#f6e8c8;border-radius:10px;padding:0 7px;margin-left:3px;font-size:.78rem}
 
+/* ---------- kit (components) ---------- */
+.kit{display:flex;flex-wrap:wrap;gap:14px 10px;margin:12px 0 6px;padding:14px 10px;border-radius:8px;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.6),transparent 70%),linear-gradient(#efe4c9,#e5d6b2);
+  border:1px dashed rgba(91,66,48,.45);justify-content:flex-start}
+.kit figure{margin:0;text-align:center;width:118px;font-size:.8rem;line-height:1.25;color:var(--ink2)}
+.kit figure svg{display:block;margin:0 auto 5px;height:58px;width:auto;max-width:116px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+.kit figure b{display:block;color:var(--brown);font-size:.86rem}
+.kitcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin:14px 0}
+.kitcard{border:2px solid var(--brown);border-radius:6px;background:#fff8e9;overflow:hidden;display:flex;flex-direction:column}
+.kitcard .kit{flex:1;align-content:flex-start}
+.kitcard .kh{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--brown);color:#f6e8c8;text-decoration:none}
+.kitcard .kh .ic{width:28px;height:28px;background:#f3e6c6;color:var(--brown)}
+.kitcard .kh span.nm{font-family:"Cormorant SC",serif;font-size:1.2rem;letter-spacing:.04em;flex:1}
+.kitcard .kh small{font-size:.75rem;color:var(--gold2);text-align:right;line-height:1.2}
+.kitcard .kit{margin:0;border:0;border-radius:0}
+@media (max-width:900px){.kitcards{grid-template-columns:1fr}.kit{justify-content:center}.kit figure{width:46%;max-width:150px}}
+
 /* ---------- interactive ---------- */
 .tool{background:linear-gradient(180deg,#fff9ec,#f6ecd4);border:1px solid var(--gold);border-radius:10px;padding:14px 16px;margin:14px 0}
 .toggles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
@@ -240,6 +257,11 @@ footer{text-align:center;font-size:.85rem;color:var(--ink2);padding:20px;font-st
     <symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2h14v20H5zm2 2v4h10V4zm0 6v2h2v-2zm4 0v2h2v-2zm4 0v6h2v-6zm-8 4v2h2v-2zm4 0v2h2v-2zm-4 4v2h2v-2zm4 0v2h6v-2z"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></symbol>
     <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 7l5 4 5-7 5 7 5-4-2 12H4zm2 14h16v2H4z"/></symbol>
+    <symbol id="p-builder" viewBox="0 0 24 24"><path d="M12 1.5a3 3 0 0 1 3 3c0 .9-.4 1.6-1 2.2h.5v2.6h4.2v3.2h-4.2v6.7h3V22H6.5v-2.8h3v-6.7H5.3V9.3h4.2V6.7h.5c-.6-.6-1-1.3-1-2.2a3 3 0 0 1 3-3z"/></symbol>
+    <symbol id="p-herald" viewBox="0 0 24 24"><path d="M12 1.5c1.9 0 3.2 1.4 3.2 3.1 0 .8-.3 1.5-.7 2l3.6 1.7c1.4.7 1.8 1.6 1.4 2.4-.4.8-1.3.9-2.4.6L19.5 22h-15l1.4-10.7c-1.1.3-2 .2-2.4-.6-.4-.8 0-1.7 1.4-2.4l3.6-1.7c-.4-.5-.7-1.2-.7-2 0-1.7 1.3-3.1 3.2-3.1z"/></symbol>
+    <symbol id="p-bandit" viewBox="0 0 24 24"><path d="M12 1.5a3 3 0 0 1 2.3 5l-.7 1.8C17.8 9.9 21 14 21 18.3c0 2.6-2.6 4.2-9 4.2s-9-1.6-9-4.2C3 14 6.2 9.9 10.4 8.3l-.7-1.8A3 3 0 0 1 12 1.5z"/></symbol>
+    <symbol id="p-mage" viewBox="0 0 24 24"><path d="M12 .5l3.4 6.8c-.5 1-1.1 1.7-1.9 2.1L19 23H5l5.5-13.6c-.8-.4-1.4-1.1-1.9-2.1z"/></symbol>
+    <symbol id="p-witch" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3h2.6v2H14.6L18.5 23h-13l3.9-12.2H6.8v-2h2.6z"/></symbol>
   </defs>
 </svg>
 
@@ -280,6 +302,15 @@ footer{text-align:center;font-size:.85rem;color:var(--ink2);padding:20px;font-st
     <p>Можно сыграть и со всеми дополнениями сразу, но такая партия идёт 90–120 минут, а то и дольше.</p>
     <div class="note tip">Чтобы получить порядок хода для выбранного набора дополнений, используйте <a href="#builder">конструктор хода</a>. Очки за любую область считает <a href="#calc">калькулятор</a>.</div>
     <p>Если в описании дополнения какой-то шаг не упомянут, на этом шаге действуют правила базовой игры.</p>
+  </div>
+</section>
+
+<section class="chapter" id="kit" data-group="Как начать" data-icon="i-meeple" data-title="Фишки: что из какого дополнения">
+  <div class="banner"><span class="ic"><svg><use href="#i-meeple"/></svg></span><h2>Фишки и компоненты</h2></div>
+  <div class="lead">Нашли в коробке непонятную фигурку? Здесь показано, к какому дополнению она относится.</div>
+  <div class="body">
+    <p>Тайлы дополнений помечены маленьким символом в углу. Он нарисован рядом с названием дополнения в каждой карточке. Нажмите на карточку, чтобы перейти к правилам. Рисунки схематичные: важны форма и цвет фишки.</p>
+    <div class="kitcards" id="kitAll"></div>
   </div>
 </section>
 
@@ -810,7 +841,7 @@ sections.forEach(s=>{
 });
 // hero grid with expansions
 const hg=$('#heroGrid');
-sections.filter(s=>['Дополнения','Инструменты'].includes(s.dataset.group)).forEach(s=>{
+sections.filter(s=>s.id==='kit'||['Дополнения','Инструменты'].includes(s.dataset.group)).forEach(s=>{
   const a=document.createElement('a');a.href='#'+s.id;
   a.innerHTML='<span class="ic"><svg><use href="#'+s.dataset.icon+'"/></svg></span>'+s.dataset.title;hg.appendChild(a);
 });
@@ -982,6 +1013,63 @@ function renderEnd(){
   $('#endReset').onclick=()=>{store.set('cbx-end',{});renderEnd()};
 }
 renderTurn();renderEnd();
+
+
+/* ---------- kit drawings ---------- */
+const COLORS=['#c4362b','#2f62ad','#2f8a4c','#e6c22f','#2a2a2a','#d68cc2'];
+const u=(id,c,x,y,sc)=>'<g transform="translate('+x+' '+y+') scale('+sc+')"><use href="#'+id+'" width="24" height="24" x="1.4" y="1.2" fill="'+c+'"/><use href="#'+id+'" width="24" height="24" x="1.4" y="1.2" fill="#000" opacity=".38"/><use href="#'+id+'" width="24" height="24" fill="'+c+'" stroke="rgba(0,0,0,.45)" stroke-width=".45"/></g>';
+const fan=(id,colors)=>{colors=colors||COLORS;const w=colors.length*12+14;return '<svg viewBox="0 0 '+w+' 27">'+colors.map((c,i)=>u(id,c,i*12,1,1)).join('')+'</svg>'};
+const one=(id,c)=>'<svg viewBox="0 0 27 27">'+u(id,c,0,1,1)+'</svg>';
+const two=(a,ca,b,cb)=>'<svg viewBox="0 0 44 27">'+u(a,ca,0,1,1)+u(b,cb,16,4,.9)+'</svg>';
+const bigSmall=()=>'<svg viewBox="0 0 50 30">'+u('i-meeple','#c4362b',0,0,1.22)+u('i-meeple','#c4362b',30,9,.82)+'</svg>';
+const tileBase=(inner,border)=>'<rect x="2" y="2" width="36" height="36" rx="2" fill="#7fb045" stroke="'+(border||'#4f7a28')+'" stroke-width="1.4"/>'+inner;
+const sym=(id)=>'<g transform="translate(25 25)"><circle cx="6" cy="6" r="7" fill="#f3e6c6" stroke="#3b2a1e" stroke-width=".8"/><use href="#'+id+'" width="9" height="9" x="1.5" y="1.5" fill="#3b2a1e"/></g>';
+const T={
+ tile:(id)=>'<svg viewBox="0 0 40 40">'+tileBase('<path d="M2 26 Q20 20 38 26" stroke="#f7f3e8" stroke-width="3.5" fill="none"/><path d="M2 2h36Q20 16 2 2Z" fill="#c9683f" stroke="#efe3c4" stroke-width="1.2"/>')+(id?sym(id):'')+'</svg>',
+ start:()=>'<svg viewBox="0 0 40 40">'+tileBase('<path d="M2 23 H38" stroke="#f7f3e8" stroke-width="3.5"/><path d="M2 2h36Q20 16 2 2Z" fill="#c9683f" stroke="#efe3c4" stroke-width="1.2"/>','#1d1d2e')+'<rect x="2" y="2" width="36" height="36" rx="2" fill="none" stroke="#2c2c44" stroke-width="2.4"/></svg>',
+ score:()=>'<svg viewBox="0 0 80 40"><rect x="2" y="3" width="34" height="34" rx="3" fill="#a99a7e" stroke="#5b4630"/><text x="19" y="27" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="16" fill="#c4362b" stroke="#fff" stroke-width=".6">50</text><rect x="42" y="3" width="34" height="34" rx="3" fill="#a99a7e" stroke="#5b4630"/><text x="59" y="27" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="14" fill="#2f62ad" stroke="#fff" stroke-width=".6">100</text></svg>',
+ river:()=>'<svg viewBox="0 0 40 40">'+tileBase('<path d="M20 2 C8 12 32 24 20 38" stroke="#4d8fd1" stroke-width="6" fill="none"/><path d="M20 2 C8 12 32 24 20 38" stroke="#9cc8f0" stroke-width="2" fill="none"/>','#1d1d2e')+'</svg>',
+ lake:()=>'<svg viewBox="0 0 40 40">'+tileBase('<path d="M20 2V38M2 20H38" stroke="#f7f3e8" stroke-width="3"/><path d="M20 9c6 0 11 4 10 9s4 9-3 12-9 2-14-1-8-7-5-12 6-8 12-8z" fill="#3e78c6" stroke="#244f8c"/>')+sym('i-boat')+'</svg>',
+ ferry:()=>'<svg viewBox="0 0 62 26"><path d="M5 11 L11 5 H57 L51 11Z" fill="#fff" stroke="#8a9096" stroke-width=".6"/><path d="M51 11 L57 5 V15 L51 21Z" fill="#b5bbc1" stroke="#8a9096" stroke-width=".6"/><rect x="5" y="11" width="46" height="10" fill="#e4e8eb" stroke="#8a9096" stroke-width=".6"/></svg>',
+ gold:()=>'<svg viewBox="0 0 44 26"><path d="M4 22 L9 10 H33 L38 22Z" fill="#e0a52c" stroke="#9c6c12" stroke-width=".6"/><path d="M9 10 L13 4 H35 L33 10Z" fill="#f8da7c" stroke="#9c6c12" stroke-width=".6"/><path d="M33 10 L35 4 L41 15 L38 22Z" fill="#b8801a" stroke="#9c6c12" stroke-width=".6"/></svg>',
+ goldTable:()=>'<svg viewBox="0 0 40 44"><rect x="2" y="2" width="36" height="40" rx="3" fill="#f6e9a6" stroke="#b9952e" stroke-width="1.2"/><path d="M7 7 L9.5 4 H19 L17 7Z M7 7H17V11H7Z" fill="#e0a52c"/><text x="28" y="11" font-size="7" text-anchor="middle" fill="#3b2a1e">%</text>'+['1–3   1','4–6   2','7–9   3','10+   4'].map((t,i)=>'<rect x="5" y="'+(15+i*6.5)+'" width="30" height="5.5" fill="'+(i%2?'#fff':'#d8e8a8')+'"/><text x="20" y="'+(19.3+i*6.5)+'" font-size="4.6" text-anchor="middle" font-family="Georgia" fill="#3b2a1e" xml:space="preserve">'+t+'</text>').join('')+'</svg>',
+ die:()=>'<svg viewBox="0 0 32 32"><path d="M4 10 L11 3 H28 L21 10Z" fill="#fff" stroke="#999" stroke-width=".6"/><path d="M21 10 L28 3 V21 L21 28Z" fill="#d4d4d4" stroke="#999" stroke-width=".6"/><rect x="4" y="10" width="17" height="18" rx="1.6" fill="#f5f5f5" stroke="#999" stroke-width=".6"/><circle cx="8" cy="14" r="1.6" fill="#222"/><circle cx="12.5" cy="19" r="1.6" fill="#222"/><circle cx="17" cy="24" r="1.6" fill="#222"/><text x="16" y="7.8" font-size="4" text-anchor="middle" fill="#888">1·1·2·2·3·3</text></svg>',
+ dispatch:()=>'<svg viewBox="0 0 80 40"><rect x="2" y="3" width="34" height="34" rx="3" fill="#6b4a2e"/><path d="M7 8h22a3 3 0 0 1 0 6h-2v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-2h14" fill="#f4ead3" stroke="#8a6a44" stroke-width=".8"/><text x="13" y="24" font-size="7" font-family="Georgia" fill="#6b5538">20/</text><circle cx="29" cy="31" r="4" fill="#b1301f"/><text x="29" y="33.4" font-size="6" text-anchor="middle" fill="#fff" font-family="Georgia">2</text><rect x="42" y="3" width="34" height="34" rx="3" fill="#d9a836" stroke="#8a6a1a"/><rect x="46" y="7" width="26" height="26" rx="2" fill="none" stroke="#f8e3a0" stroke-dasharray="2 1.5"/><path d="M50 17h18v6H50z" fill="#f4ead3"/><circle cx="59" cy="25" r="3" fill="#b1301f"/><text x="19" y="-1" font-size="0">.</text></svg>',
+ goods:(k)=>{const g={chicken:'<ellipse cx="14" cy="18" rx="5.5" ry="4.2" fill="#fff"/><circle cx="18.5" cy="13.5" r="2.4" fill="#fff"/><path d="M18 11l1-1.6 1 1.6z" fill="#d33"/><path d="M20.6 13.6l1.6.6-1.6.6z" fill="#f2b233"/>',
+   wheat:'<g transform="translate(7.5 9) scale(.55)"><use href="#i-wheat" width="24" height="24" fill="#f2c34a"/></g>',
+   cloth:'<path d="M8 13h9l3 3-3 7H9z" fill="#c22c2c"/><path d="M17 13l3 3-3 1z" fill="#7d1515"/>'}[k];
+   return '<svg viewBox="0 0 28 30"><path d="M2 11 L14 2 L26 11 V28 H2Z" fill="#3576b8" stroke="#1c4d80" stroke-width="1"/><path d="M5 12 L14 5.5 L23 12 V25 H5Z" fill="#cfe5f6"/>'+g+'</svg>'},
+ crop:(k)=>{const g={fork:'<path d="M20 30V18M15 18V12M20 18V11M25 18V12M15 18H25" stroke="#8a5b1c" stroke-width="2" fill="none" stroke-linecap="round"/>',
+   club:'<circle cx="20" cy="15" r="4.5" fill="none" stroke="#8a5b1c" stroke-width="2"/><path d="M18 19 L14 30" stroke="#8a5b1c" stroke-width="2.4" stroke-linecap="round"/>',
+   shield:'<path d="M14 11h12v7c0 5-3 8-6 9-3-1-6-4-6-9z" fill="none" stroke="#8a5b1c" stroke-width="2"/>'}[k];
+   return '<svg viewBox="0 0 40 40">'+tileBase('<rect x="9" y="7" width="22" height="26" rx="4" fill="#f2d675" stroke="#d1aa3c"/>'+g)+'</svg>'}
+};
+const KIT={
+ setup:{title:'Базовая игра',icon:'i-castle',sym:'нет символа',items:[
+   [fan('i-meeple'),'48 подданных','6 цветов × 8: 7 в игру и 1 на трек'],
+   [T.start(),'Стартовый тайл','тёмная рубашка'],
+   [T.tile(),'72 тайла','без символов и реки'],
+   [T.score(),'8 тайлов очков','50 / 100 для второго круга'],
+   ['<svg viewBox="0 0 34 22"><g transform="rotate(90 13 13) translate(0 -6)">'+u('i-meeple','#c4362b',0,0,1)+'</g></svg>','Крестьянин','обычный подданный, лёжа на поле']]},
+ river:{title:'Река',icon:'i-waves',sym:'река на тайле, тёмная рубашка',items:[[T.river(),'12 тайлов реки','исток, озеро и русло']]},
+ abbot:{title:'Аббат',icon:'i-abbot',sym:'новых тайлов нет',items:[[fan('i-abbot'),'6 аббатов','по 1 каждому игроку']]},
+ inns:{title:'Таверны и соборы',icon:'i-meeple',sym:'символ подданного',items:[[fan('i-meeple'),'6 больших подданных','по 1 каждому, сила 2'],[bigSmall(),'Большой vs обычный','большой заметно крупнее'],[T.tile('i-meeple'),'24 тайла','таверны и соборы']]},
+ traders:{title:'Купцы и строители',icon:'i-pig',sym:'символ свиньи',items:[[fan('i-pig'),'6 свиней','по 1 каждому, к крестьянину'],[fan('p-builder'),'6 строителей','по 1 каждому, к путнику или рыцарю'],[T.goods('chicken'),'9 жетонов кур','товар'],[T.goods('wheat'),'6 жетонов зерна','товар'],[T.goods('cloth'),'5 жетонов сукна','товар'],[T.tile('i-pig'),'24 тайла','города с символами товаров']]},
+ flying:{title:'Летательные машины',icon:'i-wing',sym:'символ крыла',items:[[T.die(),'Кубик полёта','грани 1, 1, 2, 2, 3, 3'],[T.tile('i-wing'),'8 тайлов','машина со стрелкой']]},
+ dispatches:{title:'Депеши',icon:'i-scroll',sym:'отдельная стопка',items:[[fan('p-herald'),'6 герольдов','второй маркер на треке очков'],[T.dispatch(),'8 тайлов депеш','лицо и золотая рубашка']]},
+ ferries:{title:'Паромы',icon:'i-boat',sym:'символ лодки',items:[[T.ferry(),'8 паромов','светлые брусочки'],[T.lake(),'8 тайлов с озером','3–4 дороги к озеру']]},
+ gold:{title:'Золотые прииски',icon:'i-gold',sym:'символ слитка',items:[[T.gold(),'16 слитков','жёлтые трапеции'],[T.goldTable(),'Таблица подсчёта','ценность слитков в финале'],[T.tile('i-gold'),'8 тайлов','со слитком на картинке']]},
+ magic:{title:'Маг и ведьма',icon:'i-hat',sym:'символ шляпы',items:[[one('p-mage','#6a3ea1'),'Маг','фиолетовый, +1 за тайл'],[one('p-witch','#e07b2c'),'Ведьма','оранжевая, ½ очков'],[T.tile('i-hat'),'8 тайлов','со шляпой']]},
+ bandits:{title:'Бандиты',icon:'i-bag',sym:'символ мешка',items:[[fan('p-bandit'),'6 бандитов','по 1 каждому, на трек очков'],[T.tile('i-bag'),'8 тайлов','с мешком']]},
+ crop:{title:'Круги на полях',icon:'i-wheat',sym:'символ колоса',items:[[T.crop('fork'),'Вилы','крестьяне'],[T.crop('club'),'Булава','путники'],[T.crop('shield'),'Щит','рыцари']]}
+};
+const kitHTML=items=>'<div class="kit">'+items.map(i=>'<figure>'+i[0]+'<b>'+i[1]+'</b>'+i[2]+'</figure>').join('')+'</div>';
+Object.entries(KIT).forEach(([id,k])=>{
+  const sec=document.getElementById(id); if(!sec) return;
+  const anchor=sec.querySelector('.body .contents')||sec.querySelector('.body p');
+  if(anchor) anchor.insertAdjacentHTML('afterend',kitHTML(k.items));
+});
+$('#kitAll').innerHTML=Object.entries(KIT).map(([id,k])=>'<div class="kitcard"><a class="kh" href="#'+id+'"><span class="ic"><svg><use href="#'+k.icon+'"/></svg></span><span class="nm">'+k.title+'</span><small>на тайлах:<br>'+k.sym+'</small></a>'+kitHTML(k.items)+'</div>').join('');
 
 /* ---------- calculator ---------- */
 const state={type:'road',when:'done',magic:'none'};
